@@ -85,13 +85,13 @@ public:
 
 		};
 
-		if (!File::Exists(file_path))
+		//Open the file.
+		Platform::BinaryInputFile file{ file_path };
+
+		if (!file)
 		{
 			return false;
 		}
-
-		//Open the file.
-		Platform::BinaryInputFile file{ file_path };
 
 		//Read the header.
 		WAVFileHeader header;

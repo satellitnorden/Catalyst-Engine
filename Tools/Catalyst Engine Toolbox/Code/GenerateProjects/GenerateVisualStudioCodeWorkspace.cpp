@@ -85,7 +85,7 @@ void GenerateVisualStudioCodeWorkspace::GenerateCodeWorkspaceFile(const Generate
         nlohmann::ordered_json &settings_entry{ JSON["settings"] };
 
         //Add the configuration provider.
-    #if defined(PLATFORM_Win64)
+    #if defined(PLATFORM_WIN64)
         settings_entry["C_Cpp.default.configurationProvider"] = "ms-vscode.cmake-tools";
     #elif defined(PLATFORM_LINUX)
         settings_entry["clangd.arguments"].emplace_back("--compile-commands-dir=${workspaceFolder}/Build");

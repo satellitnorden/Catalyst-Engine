@@ -1066,6 +1066,11 @@ void GenerateAudioPluginProjects(const ProjectSettings &project_settings, const 
 			}
 		}
 
+		for (const std::string &embedded_resource : audio_plugin._EmbeddedResources)
+		{
+			embedded_resources.emplace_back(embedded_resource);
+		}
+
 		GenerateEmbeddedResources::Generate(embedded_resources, std::string(GenerateAudioPlugin::CodeDirectory(audio_plugin) + "/Resources").c_str());
 	}
 

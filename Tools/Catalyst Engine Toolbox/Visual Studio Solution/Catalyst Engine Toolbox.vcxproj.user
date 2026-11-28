@@ -5,6 +5,7 @@
     <RemoteDebuggerCommandArguments>generate_projects</RemoteDebuggerCommandArguments>
     <LocalDebuggerWorkingDirectory>C:\Github\Audio-Plugins\Projects</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerCommandArgumentsHistory>generate_projects|</LocalDebuggerCommandArgumentsHistory>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LocalDebuggerCommandArguments>generate_projects</LocalDebuggerCommandArguments>

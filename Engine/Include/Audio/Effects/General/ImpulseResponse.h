@@ -9,8 +9,8 @@
 #include <Audio/Core/Audio.h>
 #include <Audio/Effects/Core/AudioEffect.h>
 
-//Third party.
-#include <ThirdParty/AudioFile/AudioFile.h>
+//File.
+#include <File/Readers/WAVReader.h>
 
 /*
 *	Class that can load and process audio signal through an impulse response.
@@ -27,10 +27,10 @@ public:
 	{
 		//Construct the impulse response data.
 		{
-			//Load the audio file.
-			AudioFile<float32> audio_file;
+			//Load the audio stream.
+			AudioStream audio_stream;
 
-			if (!audio_file.load(file_path))
+			if (!WAVReader::Read(file_path, &audio_stream))
 			{
 				ASSERT(false, "Couldn't load impulse response!");
 
@@ -38,11 +38,15 @@ public:
 			}
 
 			//Set the sample rate.
-			_ImpulseResponseData._SampleRate = static_cast<float32>(audio_file.getSampleRate());
+			_ImpulseResponseData._SampleRate = static_cast<float32>(audio_stream.GetSampleRate());
 
 			//Copy the samples.
-			_ImpulseResponseData._Samples.Upsize<false>(audio_file.samples[0].size());
-			Memory::Copy(_ImpulseResponseData._Samples.Data(), audio_file.samples[0].data(), sizeof(float32) * audio_file.samples[0].size());
+			_ImpulseResponseData._Samples.Upsize<false>(audio_stream.GetNumberOfSamples());
+
+			for (uint32 sample_index{ 0 }; sample_index < audio_stream.GetNumberOfSamples(); ++sample_index)
+			{
+				_ImpulseResponseData._Samples[sample_index] = audio_stream.Sample(0, sample_index);
+			}
 		}
 
 		//Set up the temporary impulse response data that we will be working with.

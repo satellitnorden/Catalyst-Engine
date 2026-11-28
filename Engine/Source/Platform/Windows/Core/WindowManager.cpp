@@ -986,7 +986,7 @@ namespace Platform
 	*/
 	NO_DISCARD WindowManager::Backend WindowManager::GetBackend(const WindowHandle window) NOEXCEPT
 	{
-		return Backend::WIN32;
+		return Backend::DEFAULT;
 	}
 
 	/*

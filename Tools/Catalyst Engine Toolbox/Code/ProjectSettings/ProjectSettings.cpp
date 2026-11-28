@@ -103,6 +103,16 @@ void ProjectSettings::Read(const char *file_path)
 
 			audio_plugin._Resolution._Width = resolution_entry[0].get<unsigned>();
 			audio_plugin._Resolution._Height = resolution_entry[1].get<unsigned>();
+
+			if (audio_plugin_entry.contains("EmbeddedResources"))
+			{
+				const nlohmann::ordered_json &embedded_resources_entry{ audio_plugin_entry["EmbeddedResources"] };
+
+				for (const nlohmann::ordered_json &embedded_resource_entry : embedded_resources_entry)
+				{
+					audio_plugin._EmbeddedResources.emplace_back(embedded_resource_entry.get<std::string>());
+				}
+			}
 		}
 	}
 

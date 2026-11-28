@@ -37,9 +37,7 @@ namespace Platform
 		enum class Backend : uint8
 		{
 		#if defined(CATALYST_PLATFORM_WINDOWS)
-			WIN32,
-
-			DEFAULT = WIN32
+			DEFAULT
 		#elif defined(CATALYST_PLATFORM_LINUX)
 			WAYLAND,
 			X11,

@@ -59,6 +59,9 @@ public:
 			unsigned _Height;
 		} _Resolution;
 
+		//The embedded resources.
+		std::vector<std::string> _EmbeddedResources;
+
 	};
 
 	//The devloper name.

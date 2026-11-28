@@ -81,7 +81,7 @@ void CatalystEngineSystem::Initialize(const CatalystProjectConfiguration &initia
 		Platform::WindowManager::CreateParameters parameters;
 
 #if defined(CATALYST_PLATFORM_WINDOWS)
-		parameters._Backend = Platform::WindowManager::Backend::WIN32;
+		parameters._Backend = Platform::WindowManager::Backend::DEFAULT;
 #elif defined(CATALYST_PLATFORM_LINUX)
 	#if defined(AUDIO_PLUGIN)
 		parameters._Backend = Platform::WindowManager::Backend::X11;

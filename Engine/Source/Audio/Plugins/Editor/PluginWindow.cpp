@@ -23,7 +23,13 @@ namespace Audio
 		//Create the plugin window.
 		Platform::WindowManager::CreateParameters parameters;
 
+	#if defined(CATALYST_PLATFORM_WINDOWS)
+		parameters._Backend = Platform::WindowManager::Backend::DEFAULT;
+	#elif defined(CATALYST_PLATFORM_LINUX)
 		parameters._Backend = Platform::WindowManager::Backend::X11;
+	#else
+		#error "Unknown platform!"
+	#endif
 		parameters._Title = AudioPluginGlue::GetName();
 		parameters._Resolution = resolution;
 		parameters._Parent = parent_window;
