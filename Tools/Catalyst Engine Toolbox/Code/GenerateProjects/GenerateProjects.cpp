@@ -483,6 +483,7 @@ void ScanDirectory(GenerateProjectParameters::Directory *directory, const char *
 				|| extension == ".cpp"
 				|| extension == ".c"
 				|| extension == ".rc"
+				|| extension == ".S"
 				|| extension == ".common_shader"
 				|| extension == ".global_render_data"
 				|| extension == ".render_pipeline"

@@ -57,7 +57,7 @@ void GenerateCMake::Generate(const GenerateProjectParameters &parameters)
 
     //Add the the project.
     file << "# Add the the project." << std::endl;
-    file << "project(\"" << parameters._ProjectName << "\" LANGUAGES C CXX)" << std::endl;
+    file << "project(\"" << parameters._ProjectName << "\" LANGUAGES C CXX ASM)" << std::endl;
     file << std::endl;
 
     //Set the C++ standard.

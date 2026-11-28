@@ -6,6 +6,11 @@
 #include <Core/General/Print.h>
 #include <Core/General/StaticString.h>
 
+//Resources.
+#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
+	#include <Resources/EmbeddedResources.h>
+#endif
+
 //STD.
 #include <fstream>
 
@@ -22,6 +27,17 @@ namespace Platform
 
 		//The file path.
 		const char *RESTRICT _FilePath;
+
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
+		//Denotes whether or not we have an embedded resource.
+		bool _HasEmbeddedResource{ false };
+
+		//The embedded resource.
+		EmbeddedResource _EmbeddedResource;
+
+		//The embedded resource cursor.
+		uint64 _EmbeddedResourceCursor{ 0 };
+	#endif
 
 		//The underlying file stream.
 		std::ifstream _FileStream;
@@ -44,49 +60,21 @@ namespace Platform
 		//Construct the implementation.
 		new (implementation) BinaryInputFileImplementation();
 
-		//Try multiple times to open the file from different sources.
-		for (uint8 try_index{ 0 }; try_index < 2; ++try_index)
+		//Set the file path.
+		implementation->_FilePath = file_path;
+
+		//First try and see if we can load an embedded resource.
+		if (GetEmbeddedResource(file_path, &implementation->_EmbeddedResource))
 		{
-			//Store the file path and manipulate it based on the try index.
-			StaticString<MAXIMUM_FILE_PATH_LENGTH> _file_path;
-			
-			switch (try_index)
-			{
-				case 0:
-				{
-					//Just try the file path as provided.
-					SNPRINTF(_file_path.Data(), _file_path.Size(), "%s", file_path);
+			implementation->_HasEmbeddedResource = true;
+			implementation->_Size = implementation->_EmbeddedResource._Size;
+		}
 
-					break;
-				}
-
-				case 1:
-				{
-					//Try and see if the file lies directly together with the executable.
-					StaticString<MAXIMUM_FILE_PATH_LENGTH> file_name;
-					SNPRINTF(file_name.Data(), file_name.Size(), "%s", file_path);
-					File::RemoveDirectory(file_name.Data());
-
-					StaticString<MAXIMUM_FILE_PATH_LENGTH> directory_path;
-
-					if (CatalystPlatform::GetExecutableDirectorypath(&directory_path))
-					{
-						SNPRINTF(_file_path.Data(), _file_path.Size(), "%s/%s", directory_path.Data(), file_name.Data());
-					}
-
-					break;
-				}
-
-				default:
-				{
-					ASSERT(false, "Invalid case!");
-
-					break;
-				}
-			}
-
+		//Otherwise, try to open the regular file stream.
+		else
+		{
 			//Open the file stream.
-			implementation->_FileStream.open(_file_path.Data(), std::ios::in | std::ios::binary);
+			implementation->_FileStream.open(file_path, std::ios::in | std::ios::binary);
 
 			//Determine the size.
 			if (implementation->_FileStream.is_open())
@@ -95,13 +83,8 @@ namespace Platform
 				implementation->_Size = implementation->_FileStream.tellg();
 				implementation->_FileStream.clear();
 				implementation->_FileStream.seekg(0, std::ios::beg);
-
-				break;
 			}
 		}
-
-		//Set the file path.
-		implementation->_FilePath = file_path;
 	}
 
 	/*
@@ -113,7 +96,10 @@ namespace Platform
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
 		//Close the file.
-		implementation->_FileStream.close();
+		if (implementation->_FileStream.is_open())
+		{
+			implementation->_FileStream.close();
+		}
 
 		//Call the destructor.
 		implementation->~BinaryInputFileImplementation();
@@ -127,7 +113,7 @@ namespace Platform
 		//Cache the implementation.
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
-		return implementation->_FileStream.is_open();
+		return implementation->_HasEmbeddedResource || implementation->_FileStream.is_open();
 	}
 
 	/*
@@ -161,7 +147,16 @@ namespace Platform
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
 		//Read.
-		implementation->_FileStream.read(static_cast<char *const RESTRICT>(output), size);
+		if (implementation->_HasEmbeddedResource)
+		{
+			Memory::Copy(output, &implementation->_EmbeddedResource._Data[implementation->_EmbeddedResourceCursor], size);
+			implementation->_EmbeddedResourceCursor += size;
+		}
+		
+		else
+		{
+			implementation->_FileStream.read(static_cast<char *const RESTRICT>(output), size);
+		}
 
 		//Flip endian, if needed.
 		if (endian == File::Endian::BIG)
@@ -178,7 +173,15 @@ namespace Platform
 		//Cache the implementation.
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
-		return static_cast<uint64>(implementation->_FileStream.tellg());
+		if (implementation->_HasEmbeddedResource)
+		{
+			return implementation->_EmbeddedResourceCursor;
+		}
+		
+		else
+		{
+			return static_cast<uint64>(implementation->_FileStream.tellg());
+		}
 	}
 
 	/*
@@ -189,7 +192,15 @@ namespace Platform
 		//Cache the implementation.
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
-		implementation->_FileStream.seekg(position);
+		if (implementation->_HasEmbeddedResource)
+		{
+			implementation->_EmbeddedResourceCursor = position;
+		}
+		
+		else
+		{
+			implementation->_FileStream.seekg(position);
+		}
 	}
 
 	/*
@@ -213,7 +224,10 @@ namespace Platform
 	*/
 	NO_DISCARD bool BinaryInputFile::IsMapped() const NOEXCEPT
 	{
-		return false;
+		//Cache the implementation.
+		const BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
+
+		return implementation->_HasEmbeddedResource;
 	}
 
 	/*
@@ -221,7 +235,10 @@ namespace Platform
 	*/
 	NO_DISCARD const void *const RESTRICT BinaryInputFile::GetMappedData() const NOEXCEPT
 	{
-		return nullptr;
+		//Cache the implementation.
+		const BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
+
+		return implementation->_EmbeddedResource._Data;
 	}
 
 	/*
@@ -233,7 +250,10 @@ namespace Platform
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
 		//Unmap.
-		implementation->_FileStream.close();
+		if (!implementation->_HasEmbeddedResource)
+		{
+			implementation->_FileStream.close();
+		}
 	}
 	
 }

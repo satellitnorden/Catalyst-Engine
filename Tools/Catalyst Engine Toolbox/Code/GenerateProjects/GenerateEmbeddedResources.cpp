@@ -1,4 +1,5 @@
 //Header file.
+#include "Core/Core.h"
 #include <GenerateProjects/GenerateEmbeddedResources.h>
 
 //Core.
@@ -7,6 +8,7 @@
 //STD.
 #include <filesystem>
 #include <fstream>
+#include <string>
 
 /*
 *	Generates!
@@ -15,6 +17,21 @@ void GenerateEmbeddedResources::Generate(const std::vector<std::string> &embedde
 {
     //Create the directory.
     std::filesystem::create_directories(std::string(directory_path));
+
+    //Since these are generated files, put a '.gitignore' file in there.
+    {
+        std::ofstream file{ std::string(directory_path) + std::string("/.gitignore") };
+
+        file << "#Ignore everything in this directory." << std::endl;
+        file << "*" << std::endl;
+        file << std::endl;
+
+        file << "#Except this file!" << std::endl;
+        file << "!.gitignore" << std::endl;
+        file << std::endl;
+
+        file.close();
+    }
 
    //Generate!
 #if defined(PLATFORM_WIN64)
@@ -192,6 +209,138 @@ void GenerateEmbeddedResources::GenerateWin64(const std::vector<std::string> &em
 */
 void GenerateEmbeddedResources::GenerateLinux(const std::vector<std::string> &embedded_resources, const char *const directory_path)
 {
+    //Generate the embedded resources header file.
+    {
+        //Figure out the file path.
+        char file_path[MAXIMUM_FILE_PATH_LENGTH];
+        PRINT_BUFFER(file_path, "%s/EmbeddedResources.h", directory_path);
 
+        //Open the file.
+        std::ofstream file{ file_path };
+
+        //Write to the file.
+        file << "#pragma once" << std::endl;
+        file << std::endl;
+
+        file << "//Core." << std::endl;
+        file << "#include <Core/Essential/CatalystEssential.h>" << std::endl;
+        file << std::endl;
+
+        file << "/*" << std::endl;
+        file << "*\tEmbedded resource class definition." << std::endl;
+        file << "*/" << std::endl;
+        file << "class EmbeddedResource final" << std::endl;
+        file << "{" << std::endl;
+        file << std::endl;
+        file << "public:" << std::endl;
+        file << std::endl;
+        file << "\t//The data." << std::endl;
+        file << "\tconst byte *RESTRICT _Data;" << std::endl;
+        file << std::endl;
+        file << "\t//The size." << std::endl;
+        file << "\tuint64 _Size;" << std::endl;
+        file << "};" << std::endl;
+        file << std::endl;
+
+        file << "/*" << std::endl;
+        file << "*\tReturns an embedded resource with the given file path. Returns if it succeeded." << std::endl;
+        file << "*/" << std::endl;
+        file << "extern NO_DISCARD bool GetEmbeddedResource(const char *const RESTRICT file_path, EmbeddedResource *const RESTRICT embedded_resource);";
+
+        //Close the file.
+        file.close();
+    }
+
+    //Generate the embedded resources source file.
+    {
+        //Figure out the file path.
+        char file_path[MAXIMUM_FILE_PATH_LENGTH];
+        PRINT_BUFFER(file_path, "%s/EmbeddedResources.cpp", directory_path);
+
+        //Open the file.
+        std::ofstream file{ file_path };
+
+        //Write to the file.
+        file << "//Header file." << std::endl;
+        file << "#include <Resources/EmbeddedResources.h>" << std::endl;
+        file << std::endl;
+
+        file << "//STD." << std::endl;
+        file << "#include <cstring>" << std::endl;
+        file << std::endl;
+
+        file << "extern \"C\"" << std::endl;
+        file << "{" << std::endl;
+
+        for (const std::string &embedded_resource : embedded_resources)
+        {
+            std::string name{ embedded_resource.substr(embedded_resource.find_last_of('/') + 1) };
+            std::replace_if(name.begin(), name.end(), [](char character) { return character == '.'; }, '_');
+
+            file << "\textern const byte " << name.c_str() << "_data[];" << std::endl;
+            file << "\textern const uint64 " << name.c_str() << "_size;" << std::endl;
+        }
+
+        file << "}" << std::endl;
+        file << std::endl;
+
+        file << "/*" << std::endl;
+        file << "*\tReturns an embedded resource with the given file path. Returns if it succeeded." << std::endl;
+        file << "*/" << std::endl;
+        file << "NO_DISCARD bool GetEmbeddedResource(const char *const RESTRICT file_path, EmbeddedResource *const RESTRICT embedded_resource)" << std::endl;
+        file << "{" << std::endl;
+
+        for (const std::string &embedded_resource : embedded_resources)
+        {
+            std::string name{ embedded_resource.substr(embedded_resource.find_last_of('/') + 1) };
+            std::replace_if(name.begin(), name.end(), [](char character) { return character == '.'; }, '_');
+
+            file << "\tif (std::strcmp(file_path, \"" << embedded_resource.c_str() << "\") == 0)" << std::endl;
+            file << "\t{" << std::endl;
+            file << "\t\t*embedded_resource = EmbeddedResource{ " << name.c_str() << "_data, " << name.c_str() << "_size };" << std::endl;
+            file << "\t\treturn true;" << std::endl;
+            file << "\t}" << std::endl;
+            file << std::endl;
+        }
+
+        file << "\treturn false;" << std::endl;
+        file << "}";
+
+        //Close the file.
+        file.close();
+    }
+
+    //Generate the assembly files for each embedded resource.
+    for (const std::string &embedded_resource : embedded_resources)
+    {
+        //Figure out the name.
+        std::string name{ embedded_resource.substr(embedded_resource.find_last_of('/') + 1) };
+
+        //Replace '.' with '_'.
+        std::replace_if(name.begin(), name.end(), [](char character) { return character == '.'; }, '_');
+
+        //Figure out the file path.
+        char file_path[MAXIMUM_FILE_PATH_LENGTH];
+        PRINT_BUFFER(file_path, "%s/%s.S", directory_path, name.c_str());
+
+        //Open the file.
+        std::ofstream file{ file_path };
+
+        file << ".global " << name.c_str() << "_data" << std::endl;
+        file << ".global " << name.c_str() << "_size" << std::endl;
+        file << std::endl;
+
+        file << ".section .rodata" << std::endl;
+        file << name.c_str() << "_data:" << std::endl;
+        file << "\t.incbin \"" << embedded_resource.c_str() << "\"" << std::endl;
+        file << name.c_str() << "_end:" << std::endl;
+        file << std::endl;
+
+        file << name.c_str() << "_size:" << std::endl;
+        file << "\t.quad " << name.c_str() << "_end - " << name.c_str() << "_data";
+
+        //Close the file.
+        file.close();
+    }
 }
 #endif
