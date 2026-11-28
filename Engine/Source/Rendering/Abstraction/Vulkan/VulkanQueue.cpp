@@ -33,7 +33,7 @@ void VulkanQueue::Submit(const VulkanCommandBuffer &vulkanCommandBuffer, const u
 	SCOPED_LOCK(_Lock);
 
 	//Submit the command buffer!
-	VULKAN_ERROR_CHECK(vkQueueSubmit(_VulkanQueue, 1, &submitInfo, fence));
+	VULKAN_CALL(vkQueueSubmit(_VulkanQueue, 1, &submitInfo, fence));
 }
 
 /*
@@ -52,7 +52,7 @@ void VulkanQueue::Present(const VulkanSemaphore *const RESTRICT renderFinishedSe
 	{
 		PROFILING_SCOPE("VulkanSwapchainPresent");
 
-		VULKAN_ERROR_CHECK(vkQueuePresentKHR(_VulkanQueue, &presentInfo));
+		VULKAN_CALL(vkQueuePresentKHR(_VulkanQueue, &presentInfo));
 	}
 }
 
@@ -65,7 +65,7 @@ void VulkanQueue::WaitIdle() const NOEXCEPT
 	SCOPED_LOCK(_Lock);
 
 	//Wait idle for this Vulkan queue.
-	VULKAN_ERROR_CHECK(vkQueueWaitIdle(_VulkanQueue));
+	VULKAN_CALL(vkQueueWaitIdle(_VulkanQueue));
 }
 
 /*

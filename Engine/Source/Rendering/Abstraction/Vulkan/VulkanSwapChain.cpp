@@ -46,19 +46,19 @@ void VulkanSwapchain::Initialize() NOEXCEPT
 	//Create the swapchain!
 	{
 		PROFILING_SCOPE("vkCreateSwapchainKHR");
-		VULKAN_ERROR_CHECK(vkCreateSwapchainKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), &swapChainCreateInfo, nullptr, &_VulkanSwapchain));
+		VULKAN_CALL(vkCreateSwapchainKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), &swapChainCreateInfo, nullptr, &_VulkanSwapchain));
 	}
 
 	//Query the swapchain images.
 	{
 		PROFILING_SCOPE("vkGetSwapchainImagesKHR 1");
-		VULKAN_ERROR_CHECK(vkGetSwapchainImagesKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanSwapchain, &_NumberOfSwapchainImages, nullptr));
+		VULKAN_CALL(vkGetSwapchainImagesKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanSwapchain, &_NumberOfSwapchainImages, nullptr));
 	}
 
 	{
 		PROFILING_SCOPE("vkGetSwapchainImagesKHR 2");
 		_SwapchainImages.Upsize<false>(_NumberOfSwapchainImages);
-		VULKAN_ERROR_CHECK(vkGetSwapchainImagesKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanSwapchain, &_NumberOfSwapchainImages, _SwapchainImages.Data()));
+		VULKAN_CALL(vkGetSwapchainImagesKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanSwapchain, &_NumberOfSwapchainImages, _SwapchainImages.Data()));
 	}
 
 	//Create the image views.
@@ -115,7 +115,7 @@ void VulkanSwapchain::UpdateNextImageIndex(const VulkanSemaphore *const RESTRICT
 	{
 		VulkanInterface::Instance->RecreateSwapchain();
 
-		VULKAN_ERROR_CHECK(vkAcquireNextImageKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanSwapchain, UINT64_MAXIMUM, imageAvailableSemaphore->Get(), VK_NULL_HANDLE, &_CurrentImageIndex));
+		VULKAN_CALL(vkAcquireNextImageKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanSwapchain, UINT64_MAXIMUM, imageAvailableSemaphore->Get(), VK_NULL_HANDLE, &_CurrentImageIndex));
 	}
 #endif
 }
@@ -139,7 +139,7 @@ void VulkanSwapchain::Present(const VulkanSemaphore *const RESTRICT renderFinish
 void VulkanSwapchain::FindMostOptimalSwapExtent() NOEXCEPT
 {
 	VkSurfaceCapabilitiesKHR surface_capabilities;
-	VULKAN_ERROR_CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VulkanInterface::Instance->GetPhysicalDevice().Get(), VulkanInterface::Instance->GetSurface().Get(), &surface_capabilities));
+	VULKAN_CALL(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VulkanInterface::Instance->GetPhysicalDevice().Get(), VulkanInterface::Instance->GetSurface().Get(), &surface_capabilities));
 
 	const Resolution preferred_resolution{ Platform::WindowManager::GetResolution(Platform::WindowManager::GetMasterWindow()) };
 

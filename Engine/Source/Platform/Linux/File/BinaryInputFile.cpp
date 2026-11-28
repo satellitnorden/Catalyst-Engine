@@ -63,6 +63,7 @@ namespace Platform
 		//Set the file path.
 		implementation->_FilePath = file_path;
 
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
 		//First try and see if we can load an embedded resource.
 		if (GetEmbeddedResource(file_path, &implementation->_EmbeddedResource))
 		{
@@ -72,6 +73,7 @@ namespace Platform
 
 		//Otherwise, try to open the regular file stream.
 		else
+	#endif
 		{
 			//Open the file stream.
 			implementation->_FileStream.open(file_path, std::ios::in | std::ios::binary);
@@ -113,7 +115,17 @@ namespace Platform
 		//Cache the implementation.
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
-		return implementation->_HasEmbeddedResource || implementation->_FileStream.is_open();
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
+		if (implementation->_HasEmbeddedResource)
+		{
+			return true;
+		}
+
+		else
+	#endif
+		{
+			return implementation->_FileStream.is_open();
+		}
 	}
 
 	/*
@@ -147,6 +159,7 @@ namespace Platform
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
 		//Read.
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
 		if (implementation->_HasEmbeddedResource)
 		{
 			Memory::Copy(output, &implementation->_EmbeddedResource._Data[implementation->_EmbeddedResourceCursor], size);
@@ -154,6 +167,7 @@ namespace Platform
 		}
 		
 		else
+	#endif
 		{
 			implementation->_FileStream.read(static_cast<char *const RESTRICT>(output), size);
 		}
@@ -173,12 +187,14 @@ namespace Platform
 		//Cache the implementation.
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
 		if (implementation->_HasEmbeddedResource)
 		{
 			return implementation->_EmbeddedResourceCursor;
 		}
 		
 		else
+	#endif
 		{
 			return static_cast<uint64>(implementation->_FileStream.tellg());
 		}
@@ -192,12 +208,14 @@ namespace Platform
 		//Cache the implementation.
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
 		if (implementation->_HasEmbeddedResource)
 		{
 			implementation->_EmbeddedResourceCursor = position;
 		}
 		
 		else
+	#endif
 		{
 			implementation->_FileStream.seekg(position);
 		}
@@ -227,7 +245,11 @@ namespace Platform
 		//Cache the implementation.
 		const BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
 		return implementation->_HasEmbeddedResource;
+	#else
+		return false;
+	#endif
 	}
 
 	/*
@@ -238,7 +260,11 @@ namespace Platform
 		//Cache the implementation.
 		const BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
 		return implementation->_EmbeddedResource._Data;
+	#else
+		return nullptr;
+	#endif
 	}
 
 	/*
@@ -250,7 +276,9 @@ namespace Platform
 		BinaryInputFileImplementation *const RESTRICT implementation{ _Implementation.Get<BinaryInputFileImplementation>() };
 
 		//Unmap.
+	#if defined(CATALYST_HAS_EMBEDDED_RESOURCES)
 		if (!implementation->_HasEmbeddedResource)
+	#endif
 		{
 			implementation->_FileStream.close();
 		}

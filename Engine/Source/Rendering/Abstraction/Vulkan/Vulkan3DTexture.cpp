@@ -40,7 +40,7 @@ void Vulkan3DTexture::Initialize(const uint32 textureMipmapLevels, const uint32 
 	//Copy the data into the staging buffer.
 	void *data;
 
-	VULKAN_ERROR_CHECK(vkMapMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), stagingBufferDeviceMemory, 0, VK_WHOLE_SIZE, 0, &data));
+	VULKAN_CALL(vkMapMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), stagingBufferDeviceMemory, 0, VK_WHOLE_SIZE, 0, &data));
 
 	VkDeviceSize currentOffset{ 0 };
 

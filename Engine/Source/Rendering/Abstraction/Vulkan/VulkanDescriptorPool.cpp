@@ -38,7 +38,7 @@ void VulkanDescriptorPool::Initialize() NOEXCEPT
 	CreateDescriptorPoolCreateInfo(descriptorPoolCreateInfo, descriptorPoolSizes);
 
 	//Create the Vulkan descriptor pool!
-	VULKAN_ERROR_CHECK(vkCreateDescriptorPool(VulkanInterface::Instance->GetLogicalDevice().Get(), &descriptorPoolCreateInfo, nullptr, &_VulkanDescriptorPool));
+	VULKAN_CALL(vkCreateDescriptorPool(VulkanInterface::Instance->GetLogicalDevice().Get(), &descriptorPoolCreateInfo, nullptr, &_VulkanDescriptorPool));
 }
 
 /*
@@ -75,7 +75,7 @@ void VulkanDescriptorPool::FreeDescriptorSet(VkDescriptorSet descriptorSet) cons
 	SCOPED_LOCK(_Lock);
 
 	//Free the Vulkan descriptor set.
-	VULKAN_ERROR_CHECK(vkFreeDescriptorSets(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanDescriptorPool, 1, &descriptorSet));
+	VULKAN_CALL(vkFreeDescriptorSets(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanDescriptorPool, 1, &descriptorSet));
 }
 
 /*

@@ -15,7 +15,7 @@ void VulkanDescriptorSetLayout::Initialize(const uint32 descriptorSetLayoutBindi
 	CreateDescriptorSetLayoutCreateInfo(descriptorSetLayoutCreateInfo, descriptorSetLayoutBindingCount, descriptorSetLayoutBindings);
 
 	//Create the descriptor set layout!
-	VULKAN_ERROR_CHECK(vkCreateDescriptorSetLayout(VulkanInterface::Instance->GetLogicalDevice().Get(), &descriptorSetLayoutCreateInfo, nullptr, &_VulkanDescriptorSetLayout));
+	VULKAN_CALL(vkCreateDescriptorSetLayout(VulkanInterface::Instance->GetLogicalDevice().Get(), &descriptorSetLayoutCreateInfo, nullptr, &_VulkanDescriptorSetLayout));
 }
 
 /*

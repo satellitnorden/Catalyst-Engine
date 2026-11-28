@@ -15,7 +15,7 @@ void VulkanSemaphore::Initialize() NOEXCEPT
 	CreateSemaphoreCreateInfo(semaphoreCreateInfo);
 
 	//Create the Vulkan semaphore!
-	VULKAN_ERROR_CHECK(vkCreateSemaphore(VulkanInterface::Instance->GetLogicalDevice().Get(), &semaphoreCreateInfo, nullptr, &_VulkanSemaphore));
+	VULKAN_CALL(vkCreateSemaphore(VulkanInterface::Instance->GetLogicalDevice().Get(), &semaphoreCreateInfo, nullptr, &_VulkanSemaphore));
 }
 
 /*

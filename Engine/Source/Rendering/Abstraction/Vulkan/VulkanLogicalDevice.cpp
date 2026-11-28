@@ -75,7 +75,7 @@ void VulkanLogicalDevice::Initialize() NOEXCEPT
 	//Create the logical device!
 	{
 		PROFILING_SCOPE("vkCreateDevice");
-		VULKAN_ERROR_CHECK(vkCreateDevice(VulkanInterface::Instance->GetPhysicalDevice().Get(), &deviceCreateInfo, nullptr, &_VulkanLogicalDevice));
+		VULKAN_CALL(vkCreateDevice(VulkanInterface::Instance->GetPhysicalDevice().Get(), &deviceCreateInfo, nullptr, &_VulkanLogicalDevice));
 	}
 
 	//Retrieve the queues.
@@ -295,7 +295,7 @@ void VulkanLogicalDevice::FindQueueFamilyIndices() NOEXCEPT
 		{
 			//We want the graphics and present queue to come from the same family.
 			VkBool32 has_present_support{ false };
-			VULKAN_ERROR_CHECK(vkGetPhysicalDeviceSurfaceSupportKHR(VulkanInterface::Instance->GetPhysicalDevice().Get(), temp_counter, VulkanInterface::Instance->GetSurface().Get(), &has_present_support));
+			VULKAN_CALL(vkGetPhysicalDeviceSurfaceSupportKHR(VulkanInterface::Instance->GetPhysicalDevice().Get(), temp_counter, VulkanInterface::Instance->GetSurface().Get(), &has_present_support));
 
 			LOG_INFORMATION("\tQueue family #%u:", temp_counter + 1);
 
@@ -337,7 +337,7 @@ void VulkanLogicalDevice::FindQueueFamilyIndices() NOEXCEPT
 #if !VULKAN_RECEIVES_SWAPCHAIN_FROM_PLATFORM
 		//We want the graphics and present queue to come from the same family.
 		VkBool32 has_present_support{ false };
-		VULKAN_ERROR_CHECK(vkGetPhysicalDeviceSurfaceSupportKHR(VulkanInterface::Instance->GetPhysicalDevice().Get(), queue_family_counter, VulkanInterface::Instance->GetSurface().Get(), &has_present_support));
+		VULKAN_CALL(vkGetPhysicalDeviceSurfaceSupportKHR(VulkanInterface::Instance->GetPhysicalDevice().Get(), queue_family_counter, VulkanInterface::Instance->GetSurface().Get(), &has_present_support));
 #endif
 
 		if (queue_family_property.queueCount >= 1
@@ -511,6 +511,6 @@ void VulkanLogicalDevice::ReleaseQueues() NOEXCEPT
 */
 void VulkanLogicalDevice::WaitIdle() const NOEXCEPT
 {
-	VULKAN_ERROR_CHECK(vkDeviceWaitIdle(_VulkanLogicalDevice));
+	VULKAN_CALL(vkDeviceWaitIdle(_VulkanLogicalDevice));
 }
 #endif

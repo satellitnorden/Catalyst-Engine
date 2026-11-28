@@ -478,9 +478,16 @@ void ModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 		uint64 collision_model_data_size;
 		load_context._StreamArchive->Read(&collision_model_data_size, sizeof(uint64), &stream_archive_position);
 
-		collision_model_data._Data.Upsize<false>(collision_model_data_size);
+		if (collision_model_data_size > 0)
+		{
+			collision_model_data._Data.Upsize<false>(collision_model_data_size);
+			load_context._StreamArchive->Read(collision_model_data._Data.Data(), collision_model_data_size, &stream_archive_position);
+		}
 
-		load_context._StreamArchive->Read(collision_model_data._Data.Data(), collision_model_data_size, &stream_archive_position);
+		else
+		{
+			collision_model_data._Type = CollisionModelData::Type::NONE;
+		}
 	}
 
 	else

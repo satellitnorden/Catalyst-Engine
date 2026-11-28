@@ -71,7 +71,7 @@ void Vulkan2DTexture::Initialize(const uint32 textureMipmapLevels, const uint32 
 		allocation_info.flags = 0;
 		allocation_info.usage = VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
 
-		VULKAN_ERROR_CHECK(vmaCreateImage(VULKAN_MEMORY_ALLOCATOR, &image_info, &allocation_info, &_VulkanImage, &_Allocation, nullptr));
+		VULKAN_CALL(vmaCreateImage(VULKAN_MEMORY_ALLOCATOR, &image_info, &allocation_info, &_VulkanImage, &_Allocation, nullptr));
 
 		//Transition the Vulkan image to the correct layout for writing.
 		VulkanUtilities::TransitionImageToLayout(&command_buffer, VK_ACCESS_NONE, VK_ACCESS_TRANSFER_WRITE_BIT, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, textureMipmapLevels, 1, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, _VulkanImage);
@@ -98,7 +98,7 @@ void Vulkan2DTexture::Initialize(const uint32 textureMipmapLevels, const uint32 
 			allocation_info.flags |= VmaAllocationCreateFlagBits::VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
 			allocation_info.usage = VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO;
 
-			VULKAN_ERROR_CHECK(vmaCreateBuffer(VULKAN_MEMORY_ALLOCATOR, &buffer_info, &allocation_info, &staging_buffer, &staging_allocation, nullptr));
+			VULKAN_CALL(vmaCreateBuffer(VULKAN_MEMORY_ALLOCATOR, &buffer_info, &allocation_info, &staging_buffer, &staging_allocation, nullptr));
 		}
 
 		switch (_VulkanFormat)
@@ -113,7 +113,7 @@ void Vulkan2DTexture::Initialize(const uint32 textureMipmapLevels, const uint32 
 
 		//Copy the data into the staging buffer.
 		void* mapped_memory;
-		VULKAN_ERROR_CHECK(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, staging_allocation, &mapped_memory));
+		VULKAN_CALL(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, staging_allocation, &mapped_memory));
 
 		VkDeviceSize current_offset{ 0 };
 
@@ -178,14 +178,14 @@ void Vulkan2DTexture::Initialize(const uint32 textureMipmapLevels, const uint32 
 		allocation_info.flags = VmaAllocationCreateFlagBits::VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
 		allocation_info.usage = VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_HOST;
 
-		VULKAN_ERROR_CHECK(vmaCreateImage(VULKAN_MEMORY_ALLOCATOR, &image_info, &allocation_info, &_VulkanImage, &_Allocation, nullptr));
+		VULKAN_CALL(vmaCreateImage(VULKAN_MEMORY_ALLOCATOR, &image_info, &allocation_info, &_VulkanImage, &_Allocation, nullptr));
 
 		//Transition the Vulkan image to the correct layout for writing.
 		VulkanUtilities::TransitionImageToLayout(&command_buffer, VK_ACCESS_NONE, VK_ACCESS_TRANSFER_WRITE_BIT, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, textureMipmapLevels, 1, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, _VulkanImage);
 
 		//Copy the data into the staging buffer.
 		void *mapped_memory;
-		VULKAN_ERROR_CHECK(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, _Allocation, &mapped_memory));
+		VULKAN_CALL(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, _Allocation, &mapped_memory));
 
 		VkDeviceSize current_offset{ 0 };
 
@@ -228,7 +228,7 @@ void Vulkan2DTexture::Update(const void *RESTRICT const *RESTRICT texture_data) 
 {
 	//Copy the data into the staging buffer.
 	void *mapped_memory;
-	VULKAN_ERROR_CHECK(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, _Allocation, &mapped_memory));
+	VULKAN_CALL(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, _Allocation, &mapped_memory));
 
 	VkDeviceSize current_offset{ 0 };
 

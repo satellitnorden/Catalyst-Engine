@@ -15,7 +15,7 @@ void VulkanShaderModule::Initialize(const void* const shaderData, const uint64 s
 	CreateShaderModuleCreateInfo(shaderModuleCreateInfo, shaderData, shaderDataSize);
 
 	//Create the shader module!
-	VULKAN_ERROR_CHECK(vkCreateShaderModule(VulkanInterface::Instance->GetLogicalDevice().Get(), &shaderModuleCreateInfo, nullptr, &_VulkanShaderModule));
+	VULKAN_CALL(vkCreateShaderModule(VulkanInterface::Instance->GetLogicalDevice().Get(), &shaderModuleCreateInfo, nullptr, &_VulkanShaderModule));
 
 	//Set the stage.
 	_Stage = newStage;

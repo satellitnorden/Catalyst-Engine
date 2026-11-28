@@ -39,7 +39,7 @@ void VulkanErrorReporting::Initialize() NOEXCEPT
 
 	auto function{ reinterpret_cast<PFN_vkCreateDebugUtilsMessengerEXT>(vkGetInstanceProcAddr(VulkanInterface::Instance->GetInstance().Get(), "vkCreateDebugUtilsMessengerEXT")) };
 
-	VULKAN_ERROR_CHECK(function(VulkanInterface::Instance->GetInstance().Get(), &debugUtilsMessengerCreateInfoEXT, nullptr, &_Messenger));
+	VULKAN_CALL(function(VulkanInterface::Instance->GetInstance().Get(), &debugUtilsMessengerCreateInfoEXT, nullptr, &_Messenger));
 }
 
 /*

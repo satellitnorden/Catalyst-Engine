@@ -18,7 +18,7 @@ void VulkanFramebuffer::Initialize(const VulkanFramebufferCreationParameters &pa
 	CreateFramebufferCreateInfo(framebufferCreateInfo, parameters);
 
 	//Create the Vulkan framebuffer!
-	VULKAN_ERROR_CHECK(vkCreateFramebuffer(VulkanInterface::Instance->GetLogicalDevice().Get(), &framebufferCreateInfo, nullptr, &_VulkanFramebuffer));
+	VULKAN_CALL(vkCreateFramebuffer(VulkanInterface::Instance->GetLogicalDevice().Get(), &framebufferCreateInfo, nullptr, &_VulkanFramebuffer));
 }
 
 /*

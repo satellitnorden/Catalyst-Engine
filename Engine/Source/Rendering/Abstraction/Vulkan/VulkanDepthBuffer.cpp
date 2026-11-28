@@ -45,7 +45,7 @@ void VulkanDepthBuffer::Initialize(const VkExtent2D extent, const VkFormat forma
 	allocation_info.flags = 0;
 	allocation_info.usage = VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
 
-	VULKAN_ERROR_CHECK(vmaCreateImage(VULKAN_MEMORY_ALLOCATOR, &image_info, &allocation_info, &_VulkanImage, &_Allocation, nullptr));
+	VULKAN_CALL(vmaCreateImage(VULKAN_MEMORY_ALLOCATOR, &image_info, &allocation_info, &_VulkanImage, &_Allocation, nullptr));
 
 	//Create the depth buffer image view!
 	VulkanUtilities::CreateVulkanImageView(_VulkanImage, VK_IMAGE_VIEW_TYPE_2D, _VulkanFormat, VK_IMAGE_ASPECT_DEPTH_BIT | (has_stencil_component ? VK_IMAGE_ASPECT_STENCIL_BIT : 0), 1, 1, _VulkanImageView);

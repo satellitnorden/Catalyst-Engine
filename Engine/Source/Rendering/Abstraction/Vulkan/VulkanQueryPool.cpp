@@ -18,7 +18,7 @@ void VulkanQueryPool::Initialize(const VkQueryType query_type, const uint32 quer
 	CreateQueryPoolCreateInfo(query_pool_create_info, query_type, query_count);
 
 	//Create the query pool!
-	VULKAN_ERROR_CHECK(vkCreateQueryPool(VulkanInterface::Instance->GetLogicalDevice().Get(), &query_pool_create_info, nullptr, &_VulkanQueryPool));
+	VULKAN_CALL(vkCreateQueryPool(VulkanInterface::Instance->GetLogicalDevice().Get(), &query_pool_create_info, nullptr, &_VulkanQueryPool));
 }
 
 /*

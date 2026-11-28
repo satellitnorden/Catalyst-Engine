@@ -26,7 +26,9 @@ public:
 	*/
 	FORCE_INLINE DynamicArray(const TYPE &element) NOEXCEPT
 		:
-		_Size(0)
+		_Array(nullptr),
+		_Size(0),
+		_Capacity(0)
 	{
 		ReserveConstruct(1);
 
@@ -38,13 +40,18 @@ public:
 	*/
 	FORCE_INLINE DynamicArray(const std::initializer_list<TYPE> &initializer_list) NOEXCEPT
 		:
-		_Size(0)
+		_Array(nullptr),
+		_Size(0),
+		_Capacity(0)
 	{
-		ReserveConstruct(initializer_list.size());
-
-		for (const TYPE &element : initializer_list)
+		if (initializer_list.size() > 0)
 		{
-			Emplace(element);
+			ReserveConstruct(initializer_list.size());
+
+			for (const TYPE &element : initializer_list)
+			{
+				Emplace(element);
+			}
 		}
 	}
 
@@ -57,11 +64,14 @@ public:
 		_Size(0),
 		_Capacity(0)
 	{
-		ReserveConstruct(other._Capacity);
-
-		for (uint64 i{ 0 }; i < other._Size; ++i)
+		if (other._Capacity > 0)
 		{
-			Emplace(other._Array[i]);
+			ReserveConstruct(other._Capacity);
+
+			for (uint64 i{ 0 }; i < other._Size; ++i)
+			{
+				Emplace(other._Array[i]);
+			}
 		}
 	}
 
@@ -533,20 +543,26 @@ public:
 	/*
 	*	Reserves a new chunk of memory, changing the array's capacity.
 	*/
-	FORCE_INLINE void Reserve(const uint64 newCapacity) NOEXCEPT
+	FORCE_INLINE void Reserve(const uint64 new_capacity) NOEXCEPT
 	{
 		//Allocate the new array.
-		TYPE *const RESTRICT newArray{ static_cast<TYPE *const RESTRICT>(Memory::Allocate(sizeof(TYPE) * newCapacity)) };
+		TYPE *const RESTRICT new_array{ new_capacity > 0 ? static_cast<TYPE *const RESTRICT>(Memory::Allocate(sizeof(TYPE) * new_capacity)) : nullptr };
 
 		//Move over all objects from the old array to the new array.
-		Memory::Copy(newArray, _Array, sizeof(TYPE) * _Size);
-
+		if (new_array && _Size > 0)
+		{
+			Memory::Copy(new_array, _Array, sizeof(TYPE) * _Size);
+		}
+		
 		//Free the old array.
-		Memory::Free(_Array);
+		if (_Array)
+		{
+			Memory::Free(_Array);
+		}
 
 		//Update the array and the capacity.
-		_Array = newArray;
-		_Capacity = newCapacity;
+		_Array = new_array;
+		_Capacity = new_capacity;
 	}
 
 	/*

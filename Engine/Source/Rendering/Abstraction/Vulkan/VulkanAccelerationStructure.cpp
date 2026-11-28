@@ -25,7 +25,7 @@ namespace VulkanAccelerationStructureLogic
 		bindAccelerationStructureMemoryInfo.deviceIndexCount = 0;
 		bindAccelerationStructureMemoryInfo.pDeviceIndices = nullptr;
 
-		VULKAN_ERROR_CHECK(vkBindAccelerationStructureMemoryNV(VulkanInterface::Instance->GetLogicalDevice().Get(), 1, &bindAccelerationStructureMemoryInfo));
+		VULKAN_CALL(vkBindAccelerationStructureMemoryNV(VulkanInterface::Instance->GetLogicalDevice().Get(), 1, &bindAccelerationStructureMemoryInfo));
 	}
 
 	/*
@@ -143,7 +143,7 @@ void VulkanAccelerationStructure::Initialize
 		VulkanAccelerationStructureLogic::CreateAccelerationStructureCreateInfo(type, static_cast<uint32>(instances.Size()), geometry, &acceleration_structure_create_info);
 
 		//Create the acceleration structure!
-		VULKAN_ERROR_CHECK(vkCreateAccelerationStructureNV(VulkanInterface::Instance->GetLogicalDevice().Get(), &acceleration_structure_create_info, nullptr, &_VulkanAccelerationStructure));
+		VULKAN_CALL(vkCreateAccelerationStructureNV(VulkanInterface::Instance->GetLogicalDevice().Get(), &acceleration_structure_create_info, nullptr, &_VulkanAccelerationStructure));
 	}
 
 	//Query the memory requirements.

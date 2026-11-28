@@ -40,7 +40,7 @@ void VulkanCubeMapTexture::Initialize(const DynamicArray<DynamicArray<float32>> 
 	//Copy the data into the staging buffer.
 	void *mapped_data;
 
-	VULKAN_ERROR_CHECK(vkMapMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), staging_buffer_device_memory, 0, VK_WHOLE_SIZE, 0, &mapped_data));
+	VULKAN_CALL(vkMapMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), staging_buffer_device_memory, 0, VK_WHOLE_SIZE, 0, &mapped_data));
 
 	VkDeviceSize current_offset{ 0 };
 

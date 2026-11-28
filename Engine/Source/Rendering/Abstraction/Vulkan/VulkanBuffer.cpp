@@ -38,7 +38,7 @@ void VulkanBuffer::Initialize(const VkDeviceSize size, const VkBufferUsageFlags 
 		allocation_info.usage = VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
 	}
 	
-	VULKAN_ERROR_CHECK(vmaCreateBuffer(VULKAN_MEMORY_ALLOCATOR, &buffer_info, &allocation_info, &_VulkanBuffer, &_Allocation, nullptr));
+	VULKAN_CALL(vmaCreateBuffer(VULKAN_MEMORY_ALLOCATOR, &buffer_info, &allocation_info, &_VulkanBuffer, &_Allocation, nullptr));
 }
 
 /*
@@ -74,7 +74,7 @@ void VulkanBuffer::UploadData(const void *const RESTRICT *const RESTRICT data, c
 		VkDeviceSize current_offset{ 0 };
 
 		void *mapped_memory;
-		VULKAN_ERROR_CHECK(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, _Allocation, &mapped_memory));
+		VULKAN_CALL(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, _Allocation, &mapped_memory));
 
 		for (uint32 i = 0; i < data_chunks; ++i)
 		{
@@ -110,14 +110,14 @@ void VulkanBuffer::UploadData(const void *const RESTRICT *const RESTRICT data, c
 			allocation_info.flags |= VmaAllocationCreateFlagBits::VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
 			allocation_info.usage = VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO;
 
-			VULKAN_ERROR_CHECK(vmaCreateBuffer(VULKAN_MEMORY_ALLOCATOR, &buffer_info, &allocation_info, &staging_buffer, &staging_allocation, nullptr));
+			VULKAN_CALL(vmaCreateBuffer(VULKAN_MEMORY_ALLOCATOR, &buffer_info, &allocation_info, &staging_buffer, &staging_allocation, nullptr));
 		}
 
 		//Copy the data into the buffer.
 		VkDeviceSize current_offset{ 0 };
 
 		void* mapped_memory;
-		VULKAN_ERROR_CHECK(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, staging_allocation, &mapped_memory));
+		VULKAN_CALL(vmaMapMemory(VULKAN_MEMORY_ALLOCATOR, staging_allocation, &mapped_memory));
 
 		for (uint32 i = 0; i < data_chunks; ++i)
 		{

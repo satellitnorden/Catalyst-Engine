@@ -3,8 +3,10 @@
 #include <Platform/Platforms/Linux/Internal/X11/X11WindowManager.h>
 
 //Third party.
-#include <GL/glx.h>
-#include <GL/glxext.h>
+#if defined(CATALYST_HAS_OPEN_GL)
+    #include <GL/glx.h>
+    #include <GL/glxext.h>
+#endif
 
 /*
 *   X11 OpenGL context class definition.
@@ -15,7 +17,9 @@ class X11OpenGLContext final
 public:
 
     //The context.
+#if defined(CATALYST_HAS_OPEN_GL)
     GLXContext _Context;
+#endif
 
 };
 
@@ -66,6 +70,7 @@ NO_DISCARD Window X11WindowManager::TryCreateOpenGLWindow
 	Any<X11WindowData::X11_OPEN_GL_CONTEXT_SIZE> *const RESTRICT open_gl_context
 ) NOEXCEPT
 {
+#if defined(CATALYST_HAS_OPEN_GL)
     //Choose the framebuffer config.
     constexpr int32 FRAMEBUFFER_ATTRIBUTES[]
     {
@@ -220,5 +225,8 @@ NO_DISCARD Window X11WindowManager::TryCreateOpenGLWindow
 
     //return the window.
     return window;
+#else
+    return None;
+#endif
 }
 #endif

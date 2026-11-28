@@ -23,7 +23,7 @@ void VulkanRenderPass::Initialize(const VulkanRenderPassCreationParameters &para
 	}
 
 	//Create the render pass!
-	VULKAN_ERROR_CHECK(vkCreateRenderPass(VulkanInterface::Instance->GetLogicalDevice().Get(), &render_pass_create_info, nullptr, &_VulkanRenderPass));
+	VULKAN_CALL(vkCreateRenderPass(VulkanInterface::Instance->GetLogicalDevice().Get(), &render_pass_create_info, nullptr, &_VulkanRenderPass));
 }
 
 /*

@@ -29,7 +29,7 @@ void VulkanSurface::Initialize() NOEXCEPT
 	surface_create_info.flags = 0;
 	surface_create_info.window = CatalystPlatform::_Window;
 
-	VULKAN_ERROR_CHECK(vkCreateAndroidSurfaceKHR(VulkanInterface::Instance->GetInstance().Get(), &surface_create_info, nullptr, &_VulkanSurface));
+	VULKAN_CALL(vkCreateAndroidSurfaceKHR(VulkanInterface::Instance->GetInstance().Get(), &surface_create_info, nullptr, &_VulkanSurface));
 #endif
 
 #if defined(CATALYST_PLATFORM_WINDOWS)
@@ -41,7 +41,7 @@ void VulkanSurface::Initialize() NOEXCEPT
 	surface_create_info.hinstance = CatalystPlatformWindows::_Instance;
 	surface_create_info.hwnd = static_cast<HWND>(Platform::WindowManager::GetWindowHandle(Platform::WindowManager::GetMasterWindow()));
 
-	VULKAN_ERROR_CHECK(vkCreateWin32SurfaceKHR(VulkanInterface::Instance->GetInstance().Get(), &surface_create_info, nullptr, &_VulkanSurface));
+	VULKAN_CALL(vkCreateWin32SurfaceKHR(VulkanInterface::Instance->GetInstance().Get(), &surface_create_info, nullptr, &_VulkanSurface));
 #endif
 
 #if defined(CATALYST_PLATFORM_LINUX)
@@ -57,7 +57,7 @@ void VulkanSurface::Initialize() NOEXCEPT
 			surface_create_info.display = static_cast<wl_display*>(Platform::WindowManager::GetDisplayHandle(Platform::WindowManager::GetMasterWindow()));
 			surface_create_info.surface = static_cast<wl_surface*>(Platform::WindowManager::GetSurfaceHandle(Platform::WindowManager::GetMasterWindow()));
 
-			VULKAN_ERROR_CHECK(vkCreateWaylandSurfaceKHR(VulkanInterface::Instance->GetInstance().Get(), &surface_create_info, nullptr, &_VulkanSurface));
+			VULKAN_CALL(vkCreateWaylandSurfaceKHR(VulkanInterface::Instance->GetInstance().Get(), &surface_create_info, nullptr, &_VulkanSurface));
 
 			break;
 		}
@@ -75,7 +75,7 @@ void VulkanSurface::Initialize() NOEXCEPT
 
 			Memory::Copy(&surface_create_info.window, &window, sizeof(Window));
 		
-			VULKAN_ERROR_CHECK(vkCreateXlibSurfaceKHR(VulkanInterface::Instance->GetInstance().Get(), &surface_create_info, nullptr, &_VulkanSurface));
+			VULKAN_CALL(vkCreateXlibSurfaceKHR(VulkanInterface::Instance->GetInstance().Get(), &surface_create_info, nullptr, &_VulkanSurface));
 
 			break;
 		}

@@ -23,14 +23,14 @@ void VulkanRayTracingPipeline::Initialize(const VulkanRayTracingPipelineCreation
 	CreatePipelineLayoutCreateInfo(parameters, &pipelineLayoutCreateInfo);
 
 	//Create the Vulkan pipeline layout!
-	VULKAN_ERROR_CHECK(vkCreatePipelineLayout(VulkanInterface::Instance->GetLogicalDevice().Get(), &pipelineLayoutCreateInfo, nullptr, &_VulkanPipelineLayout));
+	VULKAN_CALL(vkCreatePipelineLayout(VulkanInterface::Instance->GetLogicalDevice().Get(), &pipelineLayoutCreateInfo, nullptr, &_VulkanPipelineLayout));
 
 	//Create the ray tracing pipeline create info.
 	VkRayTracingPipelineCreateInfoNV rayTracingPipelineCreateInfo;
 	CreateRayTracingPipelineCreateInfo(ArrayProxy<VkPipelineShaderStageCreateInfo>(stages), ArrayProxy<VkRayTracingShaderGroupCreateInfoNV>(groups), _VulkanPipelineLayout, &rayTracingPipelineCreateInfo);
 
 	//Create the Vulkan ray tracing pipeline!
-	VULKAN_ERROR_CHECK(vkCreateRayTracingPipelinesNV(VulkanInterface::Instance->GetLogicalDevice().Get(), VK_NULL_HANDLE, 1, &rayTracingPipelineCreateInfo, nullptr, &_VulkanPipeline));
+	VULKAN_CALL(vkCreateRayTracingPipelinesNV(VulkanInterface::Instance->GetLogicalDevice().Get(), VK_NULL_HANDLE, 1, &rayTracingPipelineCreateInfo, nullptr, &_VulkanPipeline));
 }
 
 /*

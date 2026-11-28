@@ -21,7 +21,7 @@ void VulkanCommandBuffer::Initialize(const VulkanCommandPool &vulkanCommandPool,
 	CreateCommandBufferAllocateInfo(commandBufferAllocateInfo, vulkanCommandPool, level);
 
 	//Allocate the command buffer!
-	VULKAN_ERROR_CHECK(vkAllocateCommandBuffers(VulkanInterface::Instance->GetLogicalDevice().Get(), &commandBufferAllocateInfo, &_VulkanCommandBuffer));
+	VULKAN_CALL(vkAllocateCommandBuffers(VulkanInterface::Instance->GetLogicalDevice().Get(), &commandBufferAllocateInfo, &_VulkanCommandBuffer));
 }
 
 /*
@@ -34,7 +34,7 @@ void VulkanCommandBuffer::BeginPrimary(const VkCommandBufferUsageFlags commandBu
 	CreatePrimaryCommandBufferBeginInfo(commandBufferBeginInfo, commandBufferUsageFlags);
 
 	//Begin the command buffer!
-	VULKAN_ERROR_CHECK(vkBeginCommandBuffer(_VulkanCommandBuffer, &commandBufferBeginInfo));
+	VULKAN_CALL(vkBeginCommandBuffer(_VulkanCommandBuffer, &commandBufferBeginInfo));
 }
 
 /*
@@ -51,7 +51,7 @@ void VulkanCommandBuffer::BeginSecondary(const VkCommandBufferUsageFlags command
 	CreateSecondaryCommandBufferBeginInfo(commandBufferBeginInfo, commandBufferUsageFlags, &commandBufferInheritanceInfo);
 
 	//Begin the command buffer!
-	VULKAN_ERROR_CHECK(vkBeginCommandBuffer(_VulkanCommandBuffer, &commandBufferBeginInfo));
+	VULKAN_CALL(vkBeginCommandBuffer(_VulkanCommandBuffer, &commandBufferBeginInfo));
 }
 
 /*
@@ -427,7 +427,7 @@ void VulkanCommandBuffer::CommandWriteTimestamp(const VkPipelineStageFlagBits pi
 void VulkanCommandBuffer::End() NOEXCEPT
 {
 	//End this Vulkan command buffer.
-	VULKAN_ERROR_CHECK(vkEndCommandBuffer(_VulkanCommandBuffer));
+	VULKAN_CALL(vkEndCommandBuffer(_VulkanCommandBuffer));
 }
 
 /*
@@ -435,7 +435,7 @@ void VulkanCommandBuffer::End() NOEXCEPT
 */
 void VulkanCommandBuffer::Reset() NOEXCEPT
 {
-	VULKAN_ERROR_CHECK(vkResetCommandBuffer(_VulkanCommandBuffer, 0));
+	VULKAN_CALL(vkResetCommandBuffer(_VulkanCommandBuffer, 0));
 }
 
 /*

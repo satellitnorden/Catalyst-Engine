@@ -335,7 +335,7 @@ public:
 		memoryAllocateInfo.memoryTypeIndex = memoryTypeIndex;
 
 		//Allocate the memory!
-		VULKAN_ERROR_CHECK(vkAllocateMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), &memoryAllocateInfo, nullptr, vulkanDeviceMemory));
+		VULKAN_CALL(vkAllocateMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), &memoryAllocateInfo, nullptr, vulkanDeviceMemory));
 	}
 
 	/*
@@ -371,7 +371,7 @@ public:
 		bufferCreateInfo.pQueueFamilyIndices = nullptr;
 
 		//Create the Vulkan buffer!
-		VULKAN_ERROR_CHECK(vkCreateBuffer(VulkanInterface::Instance->GetLogicalDevice().Get(), &bufferCreateInfo, nullptr, vulkanBuffer));
+		VULKAN_CALL(vkCreateBuffer(VulkanInterface::Instance->GetLogicalDevice().Get(), &bufferCreateInfo, nullptr, vulkanBuffer));
 
 		//Get the memory requirements.
 		VkMemoryRequirements memoryRequirements;
@@ -388,10 +388,10 @@ public:
 		memoryAllocateInfo.memoryTypeIndex = memoryTypeIndex;
 
 		//Allocate the memory!
-		VULKAN_ERROR_CHECK(vkAllocateMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), &memoryAllocateInfo, nullptr, vulkanDeviceMemory));
+		VULKAN_CALL(vkAllocateMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), &memoryAllocateInfo, nullptr, vulkanDeviceMemory));
 
 		//Bind the buffer to the memory.
-		VULKAN_ERROR_CHECK(vkBindBufferMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), *vulkanBuffer, *vulkanDeviceMemory, 0));
+		VULKAN_CALL(vkBindBufferMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), *vulkanBuffer, *vulkanDeviceMemory, 0));
 	}
 
 	/*
@@ -508,7 +508,7 @@ public:
 		bufferCreateInfo.pQueueFamilyIndices = nullptr;
 
 		//Create the Vulkan buffer!
-		VULKAN_ERROR_CHECK(vkCreateBuffer(VulkanInterface::Instance->GetLogicalDevice().Get(), &bufferCreateInfo, nullptr, &vulkanBuffer));
+		VULKAN_CALL(vkCreateBuffer(VulkanInterface::Instance->GetLogicalDevice().Get(), &bufferCreateInfo, nullptr, &vulkanBuffer));
 
 		//Get the memory requirements.
 		VkMemoryRequirements memoryRequirements;
@@ -538,10 +538,10 @@ public:
 		memoryAllocateInfo.memoryTypeIndex = memoryTypeIndex;
 
 		//Allocate the memory!
-		VULKAN_ERROR_CHECK(vkAllocateMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), &memoryAllocateInfo, nullptr, &vulkanDeviceMemory));
+		VULKAN_CALL(vkAllocateMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), &memoryAllocateInfo, nullptr, &vulkanDeviceMemory));
 
 		//Bind the buffer to the memory.
-		VULKAN_ERROR_CHECK(vkBindBufferMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), vulkanBuffer, vulkanDeviceMemory, 0));
+		VULKAN_CALL(vkBindBufferMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), vulkanBuffer, vulkanDeviceMemory, 0));
 	}
 
 	/*
@@ -571,7 +571,7 @@ public:
 		imageCreateInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 
 		//Create the image!
-		VULKAN_ERROR_CHECK(vkCreateImage(VulkanInterface::Instance->GetLogicalDevice().Get(), &imageCreateInfo, nullptr, &vulkanImage));
+		VULKAN_CALL(vkCreateImage(VulkanInterface::Instance->GetLogicalDevice().Get(), &imageCreateInfo, nullptr, &vulkanImage));
 
 		//Get the memory requirements.
 		VkMemoryRequirements memoryRequirements;
@@ -601,10 +601,10 @@ public:
 		memoryAllocateInfo.memoryTypeIndex = memoryTypeIndex;
 
 		//Allocate the memory!
-		VULKAN_ERROR_CHECK(vkAllocateMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), &memoryAllocateInfo, nullptr, &vulkanDeviceMemory));
+		VULKAN_CALL(vkAllocateMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), &memoryAllocateInfo, nullptr, &vulkanDeviceMemory));
 
 		//Bind the image to the memory.
-		VULKAN_ERROR_CHECK(vkBindImageMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), vulkanImage, vulkanDeviceMemory, 0));
+		VULKAN_CALL(vkBindImageMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), vulkanImage, vulkanDeviceMemory, 0));
 	}
 
 	/*
@@ -632,7 +632,7 @@ public:
 		imageViewCreateInfo.subresourceRange.layerCount = layerCount;
 
 		//Create the image view!
-		VULKAN_ERROR_CHECK(vkCreateImageView(VulkanInterface::Instance->GetLogicalDevice().Get(), &imageViewCreateInfo, nullptr, &vulkanImageView));
+		VULKAN_CALL(vkCreateImageView(VulkanInterface::Instance->GetLogicalDevice().Get(), &imageViewCreateInfo, nullptr, &vulkanImageView));
 	}
 
 	/*

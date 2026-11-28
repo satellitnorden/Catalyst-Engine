@@ -624,7 +624,7 @@ namespace VulkanSubRenderingSystemLogic
 		//Retrieve the handles
 		uint8 *const RESTRICT handles_storage{ static_cast<uint8* const RESTRICT>(Memory::Allocate(handles_data_size)) };
 
-		VULKAN_ERROR_CHECK
+		VULKAN_CALL
 		(
 			vkGetRayTracingShaderGroupHandlesNV
 			(
@@ -1376,7 +1376,7 @@ NO_DISCARD uint64 VulkanSubRenderingSystem::GetExecutionTime(const QueryPoolHand
 {
 	//Get the query results.
 	StaticArray<uint64, 2> query_pool_results;
-	VULKAN_ERROR_CHECK
+	VULKAN_CALL
 	(
 		vkGetQueryPoolResults
 		(
@@ -2039,7 +2039,7 @@ void VulkanSubRenderingSystem::TakeImmediateScreenshot(const char *const RESTRIC
 	Texture2D<Vector4<float32>> image{ RenderingSystem::Instance->GetFullResolution()._Width, RenderingSystem::Instance->GetFullResolution()._Height };
 
 	void *data;
-	VULKAN_ERROR_CHECK(vkMapMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), temporary_buffer_device_memory, 0, VK_WHOLE_SIZE, 0, &data));
+	VULKAN_CALL(vkMapMemory(VulkanInterface::Instance->GetLogicalDevice().Get(), temporary_buffer_device_memory, 0, VK_WHOLE_SIZE, 0, &data));
 
 	Memory::Copy(image.Data(), data, image_size);
 

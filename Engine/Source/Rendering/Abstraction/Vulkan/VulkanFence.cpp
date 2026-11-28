@@ -15,7 +15,7 @@ void VulkanFence::Initialize(const VkFenceCreateFlags flags) NOEXCEPT
 	CreateFenceCreateInfo(fenceCreateInfo, flags);
 
 	//Create the Vulkan fence!
-	VULKAN_ERROR_CHECK(vkCreateFence(VulkanInterface::Instance->GetLogicalDevice().Get(), &fenceCreateInfo, nullptr, &_VulkanFence));
+	VULKAN_CALL(vkCreateFence(VulkanInterface::Instance->GetLogicalDevice().Get(), &fenceCreateInfo, nullptr, &_VulkanFence));
 }
 
 /*
@@ -52,7 +52,7 @@ bool VulkanFence::IsSignaled() const NOEXCEPT
 void VulkanFence::Reset() NOEXCEPT
 {
 	//Reset this Vulkan fence.
-	VULKAN_ERROR_CHECK(vkResetFences(VulkanInterface::Instance->GetLogicalDevice().Get(), 1, &_VulkanFence));
+	VULKAN_CALL(vkResetFences(VulkanInterface::Instance->GetLogicalDevice().Get(), 1, &_VulkanFence));
 }
 
 /*

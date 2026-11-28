@@ -15,7 +15,7 @@ void VulkanSampler::Initialize(const VkFilter magnification_filter, const VkSamp
 	CreateSamplerCreateInfo(sampler_create_info, magnification_filter, mipmap_mode, address_mode, anisotropic_samples);
 
 	//Create the sampler!
-	VULKAN_ERROR_CHECK(vkCreateSampler(VulkanInterface::Instance->GetLogicalDevice().Get(), &sampler_create_info, nullptr, &_VulkanSampler));
+	VULKAN_CALL(vkCreateSampler(VulkanInterface::Instance->GetLogicalDevice().Get(), &sampler_create_info, nullptr, &_VulkanSampler));
 }
 
 /*

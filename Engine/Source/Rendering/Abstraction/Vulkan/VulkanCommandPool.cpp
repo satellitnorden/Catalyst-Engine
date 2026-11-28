@@ -15,7 +15,7 @@ void VulkanCommandPool::Initialize(const VkCommandPoolCreateFlags flags, const u
 	CreateCommandPoolCreateInfo(commandPoolCreateInfo, flags, queueFamilyIndex);
 
 	//Create the command pool!
-	VULKAN_ERROR_CHECK(vkCreateCommandPool(VulkanInterface::Instance->GetLogicalDevice().Get(), &commandPoolCreateInfo, nullptr, &_VulkanCommandPool));
+	VULKAN_CALL(vkCreateCommandPool(VulkanInterface::Instance->GetLogicalDevice().Get(), &commandPoolCreateInfo, nullptr, &_VulkanCommandPool));
 }
 
 /*

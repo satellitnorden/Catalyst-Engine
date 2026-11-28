@@ -15,14 +15,14 @@ void VulkanComputePipeline::Initialize(const VulkanComputePipelineCreationParame
 	CreatePipelineLayoutCreateInfo(parameters, &pipelineLayoutCreateInfo);
 
 	//Create the Vulkan pipeline layout!
-	VULKAN_ERROR_CHECK(vkCreatePipelineLayout(VulkanInterface::Instance->GetLogicalDevice().Get(), &pipelineLayoutCreateInfo, nullptr, &_VulkanPipelineLayout));
+	VULKAN_CALL(vkCreatePipelineLayout(VulkanInterface::Instance->GetLogicalDevice().Get(), &pipelineLayoutCreateInfo, nullptr, &_VulkanPipelineLayout));
 
 	//Create the pipeline compute create info.
 	VkComputePipelineCreateInfo computePipelineCreateInfo;
 	CreateComputegPipelineCreateInfo(parameters, &computePipelineCreateInfo);
 
 	//Create the Vulkan compute pipeline!
-	VULKAN_ERROR_CHECK(vkCreateComputePipelines(VulkanInterface::Instance->GetLogicalDevice().Get(), VK_NULL_HANDLE, 1, &computePipelineCreateInfo, nullptr, &_VulkanPipeline));
+	VULKAN_CALL(vkCreateComputePipelines(VulkanInterface::Instance->GetLogicalDevice().Get(), VK_NULL_HANDLE, 1, &computePipelineCreateInfo, nullptr, &_VulkanPipeline));
 }
 
 /*
