@@ -67,6 +67,7 @@ NO_DISCARD Window X11WindowManager::TryCreateOpenGLWindow
 (
 	const Platform::WindowManager::CreateParameters &parameters,
 	const Window parent,
+    XSetWindowAttributes window_attributes,
 	Any<X11WindowData::X11_OPEN_GL_CONTEXT_SIZE> *const RESTRICT open_gl_context
 ) NOEXCEPT
 {
@@ -135,11 +136,7 @@ NO_DISCARD Window X11WindowManager::TryCreateOpenGLWindow
     }
 
     //Configure the window attributes.
-    XSetWindowAttributes window_attributes{ };
-
     window_attributes.colormap = colormap;
-    window_attributes.border_pixel = 0;
-    window_attributes.event_mask = StructureNotifyMask;
 
     //Create the window!
     const Window window

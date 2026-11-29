@@ -165,7 +165,7 @@ namespace Audio
 		_Window.PrepareRendering();
 
 		//Update the UI system.
-		_UISystem.Update(_DeltaTimer.Update(), _Window.GetMouseState());
+		_UISystem.Update(_DeltaTimer.Update(), _Window.GetKeyboardState(), _Window.GetMouseState());
 
 		//Render!
 		_Renderer->Render(_UISystem.GetRenderCommands());

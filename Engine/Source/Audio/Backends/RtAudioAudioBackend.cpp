@@ -168,7 +168,7 @@ RtAudioAudioBackend::RtAudioAudioBackend
 		}
 	}
 
-	ASSERT(format != 0, "Couldn't find a format for WASAPI stream!");
+	ASSERT(format != 0, "Couldn't find a format for RtAudio stream!");
 
 	//Figure out the sample rate.
 	const uint32 sample_rate{ device_info.preferredSampleRate };

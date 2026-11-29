@@ -4,6 +4,9 @@
 //Core.
 #include <Core/General/Print.h>
 
+//Systems.
+#include <Systems/UISystem.h>
+
 //UI.
 #include <UI/Core/Scene.h>
 
@@ -105,7 +108,7 @@ namespace UI
 		//Update the value.
 		if (_ClickableInterface.GetState() == UI::ClickableInterface::State::PRESSED)
 		{
-			const float32 alpha{ BaseMath::Clamp<float32>((_ClickableInterface.GetMousePosition()._X - _AxisAlignedBoundingBox._Minimum._X) / (_AxisAlignedBoundingBox._Maximum._X - _AxisAlignedBoundingBox._Minimum._X), 0.0f, 1.0f) };
+			const float32 alpha{ BaseMath::Clamp<float32>((_Parent->_Parent->GetSystem()->GetMousePosition()._X - _AxisAlignedBoundingBox._Minimum._X) / (_AxisAlignedBoundingBox._Maximum._X - _AxisAlignedBoundingBox._Minimum._X), 0.0f, 1.0f) };
 			_Value = BaseMath::Round<int32>(BaseMath::LinearlyInterpolate(static_cast<float32>(_Minimum), static_cast<float32>(_Maximum), alpha));
 
 			if (_OnValueChangedCallback)

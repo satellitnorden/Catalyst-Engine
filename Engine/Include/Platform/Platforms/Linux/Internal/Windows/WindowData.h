@@ -32,7 +32,7 @@ public:
 	bool _SupportsOpenGL{ false };
 
 	//Denotes whether or not this window is focused.
-	bool _Focused{ false };
+	bool _Focused{ true };
 
 	//The callbacks.
 	Platform::WindowManager::Callbacks _Callbacks;

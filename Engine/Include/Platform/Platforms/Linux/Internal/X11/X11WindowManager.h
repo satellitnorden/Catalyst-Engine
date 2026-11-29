@@ -15,6 +15,7 @@
 
 //Rendering.
 #include <Rendering/Abstraction/OpenGL/OpenGL.h>
+#include <X11/Xlib.h>
 
 class X11WindowManager final
 {
@@ -45,7 +46,188 @@ public:
     */
     FORCE_INLINE void Update(const Platform::WindowHandle window) NOEXCEPT
     {
-        
+        //Poll events.
+		while (XPending(_Context._Display) > 0)
+		{
+			XEvent event{ };
+			XNextEvent(_Context._Display, &event);
+
+			switch (event.type)
+			{
+				case KeyPress:
+				{
+					if (WindowData *const RESTRICT window_data{ FindWindowData(event.xkey.window) })
+					{
+						const KeySym key_symbol{ XLookupKeysym(const_cast<XKeyEvent *const RESTRICT>(&event.xkey), 0) };
+
+						for (const Pair<KeySym, KeyboardButton> mapping : X11_KEY_CODE_MAPPINGS)
+						{
+							if (mapping._First == key_symbol)
+							{
+								window_data->_Callbacks.CallKeyboardButtonDownCallbacks(mapping._Second);
+
+								break;
+							}
+						}
+					}
+
+					break;
+				}
+
+				case KeyRelease:
+				{
+					if (WindowData *const RESTRICT window_data{ FindWindowData(event.xkey.window) })
+					{
+						const KeySym key_symbol{ XLookupKeysym(const_cast<XKeyEvent *const RESTRICT>(&event.xkey), 0) };
+
+						for (const Pair<KeySym, KeyboardButton> mapping : X11_KEY_CODE_MAPPINGS)
+						{
+							if (mapping._First == key_symbol)
+							{
+								window_data->_Callbacks.CallKeyboardButtonUpCallbacks(mapping._Second);
+
+								break;
+							}
+						}
+					}
+
+					break;
+				}
+
+				case ButtonPress:
+				{
+					if (WindowData *const RESTRICT window_data{ FindWindowData(event.xbutton.window) })
+					{
+						switch (event.xbutton.button)
+						{
+							case Button1:
+							{
+								window_data->_Callbacks.CallMouseButtonDownCallbacks(MouseButton::LEFT);
+
+								break;
+							}
+
+							case Button2:
+							{
+								window_data->_Callbacks.CallMouseButtonDownCallbacks(MouseButton::MIDDLE);
+
+								break;
+							}
+
+							case Button3:
+							{
+								window_data->_Callbacks.CallMouseButtonDownCallbacks(MouseButton::RIGHT);
+
+								break;
+							}
+
+							case Button4:
+							{
+								window_data->_Callbacks.CallMouseScrollWheelCallbacks(1);
+
+								break;
+							}
+
+							case Button5:
+							{
+								window_data->_Callbacks.CallMouseScrollWheelCallbacks(-1);
+
+								break;
+							}
+						}
+					}
+
+					break;
+				}
+
+				case ButtonRelease:
+				{
+					if (WindowData *const RESTRICT window_data{ FindWindowData(event.xbutton.window) })
+					{
+						switch (event.xbutton.button)
+						{
+							case Button1:
+							{
+								window_data->_Callbacks.CallMouseButtonUpCallbacks(MouseButton::LEFT);
+
+								break;
+							}
+
+							case Button2:
+							{
+								window_data->_Callbacks.CallMouseButtonUpCallbacks(MouseButton::MIDDLE);
+
+								break;
+							}
+
+							case Button3:
+							{
+								window_data->_Callbacks.CallMouseButtonUpCallbacks(MouseButton::RIGHT);
+
+								break;
+							}
+						}
+					}
+
+					break;
+				}
+
+				case MotionNotify:
+				{
+					if (WindowData *const RESTRICT window_data{ FindWindowData(event.xmotion.window) })
+					{
+						const Vector2<float32> mouse_position
+						{
+							static_cast<float32>(event.xmotion.x) / static_cast<float32>(window_data->_FinalResolution._Width),
+							1.0f - static_cast<float32>(event.xmotion.y) / static_cast<float32>(window_data->_FinalResolution._Height)
+						};
+
+						if (window_data->_LastMousePosition != mouse_position)
+						{
+							window_data->_Callbacks.CallMouseMoveCallbacks(mouse_position);
+							window_data->_LastMousePosition = mouse_position;
+						}
+					}
+					
+					break;
+				}
+
+				case FocusIn:
+				{
+					if (WindowData *const RESTRICT window_data{ FindWindowData(event.xfocus.window) })
+					{
+						window_data->_Focused = true;
+					}
+
+					break;
+				}
+
+				case FocusOut:
+				{
+					if (WindowData *const RESTRICT window_data{ FindWindowData(event.xfocus.window) })
+					{
+						window_data->_Focused = false;
+					}
+
+					break;
+				}
+
+				case ClientMessage:
+				{
+					if (WindowData *const RESTRICT window_data{ FindWindowData(event.xclient.window) })
+					{
+						if (static_cast<Atom>(event.xclient.data.l[0]) == _Context._DeleteWindowAtom)
+						{
+							window_data->_Callbacks.CallWindowClosedCallbacks();
+						}
+					}
+
+					break;
+				}
+
+				//Some events intentionally not handled.
+			}
+		}
     }
 
     /*
@@ -80,9 +262,22 @@ public:
 		Any<X11WindowData::X11_OPEN_GL_CONTEXT_SIZE> open_gl_context;
 		bool supports_open_gl{ false };
 
+		//Configure the window attributes.
+		XSetWindowAttributes window_attributes{ };
+
+		window_attributes.event_mask = 	StructureNotifyMask
+										| FocusChangeMask
+										| KeyPressMask
+										| KeyReleaseMask
+										| PointerMotionMask
+										| ButtonPressMask
+										| ButtonReleaseMask
+										| EnterWindowMask
+										| LeaveWindowMask;
+
 		if (parameters._SupportOpenGL)
 		{
-			window = TryCreateOpenGLWindow(parameters, parent, &open_gl_context);
+			window = TryCreateOpenGLWindow(parameters, parent, window_attributes, &open_gl_context);
 
 			if (window != None)
 			{
@@ -104,8 +299,8 @@ public:
 				CopyFromParent,
 				InputOutput,
 				CopyFromParent,
-				0,
-				nullptr
+				CWEventMask,
+				&window_attributes
 			);
 		}
 
@@ -120,8 +315,37 @@ public:
 		//Show the window.
 		XMapWindow(_Context._Display, window);
 
+		//Send a fullscreen request.
+		if (parameters._FullScreen)
+		{
+			XEvent fullscreen_event{ };
+
+			fullscreen_event.type = ClientMessage;
+			fullscreen_event.xclient.window = window;
+			fullscreen_event.xclient.message_type = _Context._NetWMStateAtom;
+			fullscreen_event.xclient.format = 32;
+
+			fullscreen_event.xclient.data.l[0] = 1;
+			fullscreen_event.xclient.data.l[1] = _Context._NetWMStateFullscreenAtom;
+			fullscreen_event.xclient.data.l[2] = 0;
+			fullscreen_event.xclient.data.l[3] = 0;
+			fullscreen_event.xclient.data.l[4] = 0;
+
+			XSendEvent
+			(
+				_Context._Display,
+				_Context._RootWindow,
+				False,
+				SubstructureRedirectMask | SubstructureNotifyMask,
+				&fullscreen_event
+			);
+		}
+
 		//Flush the display.
 		XFlush(_Context._Display);
+
+		//Register the delete window message.
+		XSetWMProtocols(_Context._Display, window, &_Context._DeleteWindowAtom, 1);
 
 		//Allocate the window data.
 		WindowData *const RESTRICT window_data{ new WindowData() };
@@ -228,6 +452,15 @@ private:
 		//The root window.
 		Window _RootWindow{ None };
 
+		//The net WM state atom.
+		Atom _NetWMStateAtom;
+
+		//The net WM state fullscreen atom.
+		Atom _NetWMStateFullscreenAtom;
+
+		//The delete window atom.
+		Atom _DeleteWindowAtom;
+
 	};
 
     //The window data lock.
@@ -238,6 +471,22 @@ private:
 
     //The context.
 	Context _Context;
+
+	/*
+	*	Finds the window data with the given window.
+	*/
+	FORCE_INLINE NO_DISCARD WindowData *const RESTRICT FindWindowData(const Window window) noexcept
+	{
+		for (WindowData *const RESTRICT window_data : _WindowData)
+		{
+			if (window_data->_Parameters._Backend == Platform::WindowManager::Backend::X11 && window_data->_X11WindowData._Window == window)
+			{
+				return window_data;
+			}
+		}
+
+		return nullptr;
+	}
 
 	/*
 	*	Initializes the context.
@@ -263,6 +512,15 @@ private:
 
 		//Retrieve the root window.
 		_Context._RootWindow = XRootWindow(_Context._Display, _Context._DefaulScreen);
+
+		//Retrieve the delete window atom.
+		_Context._DeleteWindowAtom = XInternAtom(_Context._Display, "WM_DELETE_WINDOW", False);
+
+		//Retrieve the net WM state atom.
+		_Context._NetWMStateAtom = XInternAtom(_Context._Display, "_NET_WM_STATE", False);
+
+		//Retrieve the net WM state fullscreen atom.
+		_Context._NetWMStateFullscreenAtom = XInternAtom(_Context._Display, "_NET_WM_STATE_FULLSCREEN", False);
 
 		//The context is now initialized.
 		_Context._Initialized = true;
@@ -298,6 +556,7 @@ private:
 	(
 		const Platform::WindowManager::CreateParameters &parameters,
 		const Window parent,
+		XSetWindowAttributes window_attributes,
 		Any<X11WindowData::X11_OPEN_GL_CONTEXT_SIZE> *const RESTRICT open_gl_context
 	) NOEXCEPT;
 

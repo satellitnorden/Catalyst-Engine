@@ -43,15 +43,6 @@ namespace Audio
 		SetSupportsOpenGL(Platform::WindowManager::SupportsOpenGL(_Window));
 
 		//Register the callbacks.
-		Platform::WindowManager::AddWindowClosedCallback
-		(
-			_Window,
-			[](void *const RESTRICT arguments)
-			{
-				CatalystEngineSystem::Instance->SetShouldTerminate();
-			},
-			nullptr
-		);
 		Platform::WindowManager::AddKeyboardButtonDownCallback
 		(
 			_Window,
@@ -220,6 +211,15 @@ namespace Audio
 		}
 
 		Platform::WindowManager::PrepareOpenGL(_Window);
+	}
+
+	/*
+	*	Returns the keyboard state.
+	*/
+	NO_DISCARD const KeyboardState *const RESTRICT PluginWindow::GetKeyboardState() NOEXCEPT
+	{
+		//Return the keyboard state.
+		return &_KeyboardState;
 	}
 
 	/*

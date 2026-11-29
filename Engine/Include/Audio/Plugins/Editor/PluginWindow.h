@@ -89,6 +89,11 @@ namespace Audio
 		}
 
 		/*
+		*	Returns the keyboard state.
+		*/
+		NO_DISCARD const KeyboardState *const RESTRICT GetKeyboardState() NOEXCEPT;
+
+		/*
 		*	Returns the mouse state.
 		*/
 		NO_DISCARD const MouseState *const RESTRICT GetMouseState() NOEXCEPT;

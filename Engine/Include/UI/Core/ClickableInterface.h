@@ -140,38 +140,6 @@ namespace UI
 			return this;
 		}
 
-		/*
-		*	Returns the mouse position.
-		*/
-		FORCE_INLINE NO_DISCARD Vector2<float32> GetMousePosition() const NOEXCEPT
-		{
-			return _MousePosition;
-		}
-
-		/*
-		*	Sets the mouse position.
-		*/
-		FORCE_INLINE void SetMousePosition(const Vector2<float32> value) NOEXCEPT
-		{
-			_MousePosition = value;
-		}
-
-		/*
-		*	Returns the mouse delta.
-		*/
-		FORCE_INLINE NO_DISCARD Vector2<float32> GetMouseDelta() const NOEXCEPT
-		{
-			return _MouseDelta;
-		}
-
-		/*
-		*	Sets the mouse delta.
-		*/
-		FORCE_INLINE void SetMouseDelta(const Vector2<float32> value) NOEXCEPT
-		{
-			_MouseDelta = value;
-		}
-
 	private:
 
 		//The state.
@@ -191,12 +159,6 @@ namespace UI
 
 		//The on end press callback.
 		Callback _OnEndPressCallback{ nullptr };
-
-		//The mouse position.
-		Vector2<float32> _MousePosition{ 0.0f, 0.0f };
-
-		//The mouse delta.
-		Vector2<float32> _MouseDelta{ 0.0f, 0.0f };
 
 	};
 

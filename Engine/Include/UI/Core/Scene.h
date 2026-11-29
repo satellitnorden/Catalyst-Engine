@@ -37,6 +37,14 @@ namespace UI
 		}
 
 		/*
+		*	Returns the system.
+		*/
+		FORCE_INLINE NO_DISCARD UISystem *const RESTRICT GetSystem() NOEXCEPT
+		{
+			return _System;
+		}
+
+		/*
 		*	Returns the reference resolution.
 		*/
 		FORCE_INLINE NO_DISCARD Vector2<float32> GetReferenceResolution() const NOEXCEPT

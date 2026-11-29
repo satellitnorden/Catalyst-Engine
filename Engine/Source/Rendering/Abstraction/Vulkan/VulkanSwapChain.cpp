@@ -111,7 +111,7 @@ void VulkanSwapchain::UpdateNextImageIndex(const VulkanSemaphore *const RESTRICT
 #else
 	const VkResult result{ vkAcquireNextImageKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanSwapchain, UINT64_MAXIMUM, imageAvailableSemaphore->Get(), VK_NULL_HANDLE, &_CurrentImageIndex) };
 
-	if (result == VkResult::VK_ERROR_OUT_OF_DATE_KHR)
+	if (result == VkResult::VK_ERROR_OUT_OF_DATE_KHR || result == VkResult::VK_SUBOPTIMAL_KHR)
 	{
 		VulkanInterface::Instance->RecreateSwapchain();
 

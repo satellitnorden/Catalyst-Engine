@@ -1,8 +1,8 @@
 //Header file.
 #include <UI/Widgets/KnobWidget.h>
 
-//Input.
-#include <Input/InputCore.h>
+//Systems.
+#include <Systems/UISystem.h>
 
 //UI.
 #include <UI/Core/Scene.h>
@@ -67,8 +67,12 @@ namespace UI
 			constexpr float32 REGULAR_SPEED{ 2.0f };
 			constexpr float32 SLOW_SPEED{ REGULAR_SPEED * 0.25f };
 
+			//Determine the speed.
+			const ButtonState shift_button_state{ _Parent->_Parent->GetSystem()->GetKeyboardState()->GetButtonState(KeyboardButton::LeftShift) };
+			const float32 speed{ shift_button_state == ButtonState::PRESSED || shift_button_state == ButtonState::PRESSED_HELD ? SLOW_SPEED : REGULAR_SPEED };
+
 			//Convert the delta to normalized coordinates.
-			const float32 delta{ _ClickableInterface.GetMouseDelta()._Y / _Parent->_Parent->GetReferenceResolution()._Y * REGULAR_SPEED };
+			const float32 delta{ _Parent->_Parent->GetSystem()->GetMouseDelta()._Y / _Parent->_Parent->GetReferenceResolution()._Y * speed };
 
 			//Add to the accumulated change.
 			_AccumulatedChange += delta;

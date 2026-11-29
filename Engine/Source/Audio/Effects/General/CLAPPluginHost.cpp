@@ -562,6 +562,18 @@ NO_DISCARD bool CLAPPluginHost::SetParameterNormalized(const HashString identifi
 */
 NO_DISCARD bool CLAPPluginHost::ShowUI() NOEXCEPT
 {
+	//Define constants.
+	constexpr const char *const RESTRICT API
+	{
+	#if defined(CATALYST_PLATFORM_WINDOWS)
+		CLAP_WINDOW_API_WIN32
+	#elif defined(CATALYST_PLATFORM_LINUX)
+		CLAP_WINDOW_API_X11
+	#else
+		#error "Unknown platform!"
+	#endif
+	};
+
 	//Cache the implementation.
 	CLAPPluginHostImplementation *const RESTRICT implementation{ Implementation() };
 
@@ -581,13 +593,13 @@ NO_DISCARD bool CLAPPluginHost::ShowUI() NOEXCEPT
 	}
 
 	//Check if the preferred API is supported.
-	if (!implementation->_PluginGUIExtension->is_api_supported(implementation->_Plugin, CLAP_WINDOW_API_WIN32, false))
+	if (!implementation->_PluginGUIExtension->is_api_supported(implementation->_Plugin, API, false))
 	{
 		return false;
 	}
 
 	//Try to create the GUI.
-	if (!implementation->_PluginGUIExtension->create(implementation->_Plugin, CLAP_WINDOW_API_WIN32, false))
+	if (!implementation->_PluginGUIExtension->create(implementation->_Plugin, API, false))
 	{
 		return false;
 	}
@@ -605,6 +617,14 @@ NO_DISCARD bool CLAPPluginHost::ShowUI() NOEXCEPT
 	{
 		Platform::WindowManager::CreateParameters parameters;
 
+	#if defined(CATALYST_PLATFORM_WINDOWS)
+		parameters._Backend = Platform::WindowManager::Backend::DEFAULT;
+	#elif defined(CATALYST_PLATFORM_LINUX)
+		parameters._Backend = Platform::WindowManager::Backend::X11;
+	#else
+		#error "Unknown platform!"
+	#endif
+
 		parameters._Title = _PluginName.Data();
 		parameters._Resolution = Resolution(width, height);
 		parameters._FullScreen = false;
@@ -618,8 +638,16 @@ NO_DISCARD bool CLAPPluginHost::ShowUI() NOEXCEPT
 	{
 		clap_window window;
 
-		window.api = CLAP_WINDOW_API_WIN32;
+		window.api = API;
+	#if defined(CATALYST_PLATFORM_WINDOWS)
 		window.win32 = Platform::WindowManager::GetWindowHandle(implementation->_ParentWindow);
+	#elif defined(CATALYST_PLATFORM_LINUX)
+		const Platform::PlatformNativeWindowHandle native_window_handle{ Platform::WindowManager::GetWindowHandle(implementation->_ParentWindow) };
+		Memory::Copy(&window.x11, &native_window_handle, sizeof(clap_xwnd));
+	#else
+		#error "Unknown platform!"
+	#endif
+		
 
 		if (!implementation->_PluginGUIExtension->set_parent(implementation->_Plugin, &window))
 		{

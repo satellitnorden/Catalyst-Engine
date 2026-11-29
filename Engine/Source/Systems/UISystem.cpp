@@ -94,7 +94,12 @@ void UISystem::PostInitialize() NOEXCEPT
 void UISystem::Update(const UpdatePhase phase) NOEXCEPT
 {
 	//Update. (:
-	Update(CatalystEngineSystem::Instance->GetDeltaTime(), InputSystem::Instance->GetMouseState(InputLayer::USER_INTERFACE));
+	Update
+	(
+		CatalystEngineSystem::Instance->GetDeltaTime(), 
+		InputSystem::Instance->GetKeyboardState(InputLayer::USER_INTERFACE), 
+		InputSystem::Instance->GetMouseState(InputLayer::USER_INTERFACE)
+	);
 }
 
 /*
@@ -115,7 +120,12 @@ void UISystem::SetReferenceResolution(const Vector2<float32> value) NOEXCEPT
 /*
 *	Updates the UI system.
 */
-void UISystem::Update(const float32 delta_time, const MouseState *const RESTRICT mouse_state) NOEXCEPT
+void UISystem::Update
+(
+	const float32 delta_time,
+	const KeyboardState *const RESTRICT keyboard_state,
+	const MouseState *const RESTRICT mouse_state
+) NOEXCEPT
 {
 	//Process the add scene requests.
 	{
@@ -144,6 +154,12 @@ void UISystem::Update(const float32 delta_time, const MouseState *const RESTRICT
 		}
 	}
 
+	//Set the keyboard state.
+	_KeyboardState = keyboard_state;
+
+	//Set the mouse state.
+	_MouseState = mouse_state;
+
 	//Prepare all scenes for building.
 	for (UI::Scene *const RESTRICT scene : _Scenes)
 	{
@@ -169,7 +185,7 @@ void UISystem::Update(const float32 delta_time, const MouseState *const RESTRICT
 	_WidgetAllocator.Clean();
 
 	//Update the widgets.
-	UpdateWidgets(mouse_state);
+	UpdateWidgets();
 
 	//Clear the render commands.
 	_RenderCommands.Clear();
@@ -206,13 +222,13 @@ void UISystem::Update(const float32 delta_time, const MouseState *const RESTRICT
 /*
 *	Updates widgets.
 */
-void UISystem::UpdateWidgets(const MouseState *const RESTRICT mouse_state) NOEXCEPT
+void UISystem::UpdateWidgets() NOEXCEPT
 {
 	//Cache the mouse data.
-	const Vector2<float32> mouse_position{ Vector2<float32>(mouse_state->_CurrentX, mouse_state->_CurrentY) * _ReferenceResolution };
-	const Vector2<float32> mouse_delta{ Vector2<float32>(mouse_state->_DeltaX, mouse_state->_DeltaY) * _ReferenceResolution };
-	const ButtonState mouse_button_state{ mouse_state->_Left };
-	const int8 mouse_scroll_wheel_step{ mouse_state->_ScrollWheelStep };
+	const Vector2<float32> mouse_position{ Vector2<float32>(_MouseState->_CurrentX, _MouseState->_CurrentY) * _ReferenceResolution };
+	const Vector2<float32> mouse_delta{ Vector2<float32>(_MouseState->_DeltaX, _MouseState->_DeltaY) * _ReferenceResolution };
+	const ButtonState mouse_button_state{ _MouseState->_Left };
+	const int8 mouse_scroll_wheel_step{ _MouseState->_ScrollWheelStep };
 
 	//Remember if we have already consumed input.
 	bool have_consumed_mouse_input{ false };
@@ -233,14 +249,6 @@ void UISystem::UpdateWidgets(const MouseState *const RESTRICT mouse_state) NOEXC
 				for (int64 widget_index{ static_cast<int64>(widgets.Size() - 1) }; widget_index >= 0; --widget_index)
 				{
 					UI::Widget *const RESTRICT widget{ widgets[widget_index] };
-
-					for (uint64 clickable_interface_index{ 0 }; clickable_interface_index < widget->GetNumberOfClickableInterfaces(); ++clickable_interface_index)
-					{
-						UI::ClickableInterface *const RESTRICT clickable_interface{ widget->GetClickableInterface(clickable_interface_index) };
-
-						clickable_interface->SetMousePosition(mouse_position);
-						clickable_interface->SetMouseDelta(mouse_delta);
-					}
 
 					if (!widget->IsEnabled())
 					{

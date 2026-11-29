@@ -8,7 +8,8 @@
 #include <Concurrency/AtomicQueue.h>
 
 //Input.
-#include <Input/InputCore.h>
+#include <Input/KeyboardState.h>
+#include <Input/MouseState.h>
 
 //UI.
 #include <UI/Core/RenderCommand.h>
@@ -18,9 +19,6 @@
 
 //Systems.
 #include <Systems/System.h>
-
-//Forward declarations.
-class MouseState;
 
 class UISystem final
 {
@@ -86,9 +84,46 @@ public:
 	}
 
 	/*
+	*	Returns the keyboard state.
+	*/
+	FORCE_INLINE NO_DISCARD const KeyboardState *const RESTRICT GetKeyboardState() const NOEXCEPT
+	{
+		return _KeyboardState;
+	}
+
+	/*
+	*	Returns the mouse state.
+	*/
+	FORCE_INLINE NO_DISCARD const MouseState *const RESTRICT GetMouseState() const NOEXCEPT
+	{
+		return _MouseState;
+	}
+
+	/*
+	*	Returns the mouse position.
+	*/
+	FORCE_INLINE NO_DISCARD Vector2<float32> GetMousePosition() const NOEXCEPT
+	{
+		return Vector2<float32>(_MouseState->_CurrentX, _MouseState->_CurrentY) * _ReferenceResolution;
+	}
+
+	/*
+	*	Returns the mouse delta.
+	*/
+	FORCE_INLINE NO_DISCARD Vector2<float32> GetMouseDelta() const NOEXCEPT
+	{
+		return Vector2<float32>(_MouseState->_DeltaX, _MouseState->_DeltaY) * _ReferenceResolution;
+	}
+
+	/*
 	*	Updates the UI system.
 	*/
-	void Update(const float32 delta_time, const MouseState *const RESTRICT mouse_state) NOEXCEPT;
+	void Update
+	(
+		const float32 delta_time,
+		const KeyboardState *const RESTRICT keyboard_state,
+		const MouseState *const RESTRICT mouse_state
+	) NOEXCEPT;
 
 	/*
 	*	Returns the render commands.
@@ -118,13 +153,19 @@ private:
 	//The scenes.
 	DynamicArray<UI::Scene *RESTRICT> _Scenes;
 
+	//The keyboard state.
+	const KeyboardState *RESTRICT _KeyboardState{ nullptr };
+
+	//The mouse state.
+	const MouseState *RESTRICT _MouseState{ nullptr };
+
 	//The render commands.
 	DynamicArray<UI::RenderCommand> _RenderCommands;
 
 	/*
 	*	Updates widgets.
 	*/
-	void UpdateWidgets(const MouseState *const RESTRICT mouse_state) NOEXCEPT;
+	void UpdateWidgets() NOEXCEPT;
 
 	/*
 	*	Returns if any widget is blocking the given position for the given widget.

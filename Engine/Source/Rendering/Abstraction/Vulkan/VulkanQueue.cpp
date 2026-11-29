@@ -52,7 +52,12 @@ void VulkanQueue::Present(const VulkanSemaphore *const RESTRICT renderFinishedSe
 	{
 		PROFILING_SCOPE("VulkanSwapchainPresent");
 
-		VULKAN_CALL(vkQueuePresentKHR(_VulkanQueue, &presentInfo));
+		const VkResult result{ vkQueuePresentKHR(_VulkanQueue, &presentInfo) };
+
+		if (result == VkResult::VK_ERROR_OUT_OF_DATE_KHR || result == VkResult::VK_SUBOPTIMAL_KHR)
+		{
+			VulkanInterface::Instance->RecreateSwapchain();
+		}
 	}
 }
 

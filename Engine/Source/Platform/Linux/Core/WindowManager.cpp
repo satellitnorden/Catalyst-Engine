@@ -258,7 +258,11 @@ namespace Platform
 	*/
 	NO_DISCARD bool WindowManager::IsFocused(const WindowHandle window) NOEXCEPT
 	{
-		return true;
+		//Cache the window data.
+		WindowData *const RESTRICT window_data{ static_cast<WindowData *const RESTRICT>(window) };
+
+		//Return if the window is focused.
+		return window_data->_Focused;
 	}
 
 	/*
