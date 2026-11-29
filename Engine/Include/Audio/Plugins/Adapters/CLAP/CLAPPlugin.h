@@ -30,6 +30,9 @@ namespace CLAPPlugin
 		//Initialize the editor.
 		plugin_data->_Editor.Initialize(plugin_data->_Plugin);
 
+		//Initialize the plugin data.
+		plugin_data->Initialize();
+
 		//Query host extensions.
 		plugin_data->_HostTimerSupportExtension = static_cast<const clap_host_timer_support *const RESTRICT>(plugin_data->_Host->get_extension(plugin_data->_Host, CLAP_EXT_TIMER_SUPPORT));
 
@@ -159,6 +162,7 @@ namespace CLAPPlugin
 						{
 							const clap_event_param_value *const event{ reinterpret_cast<const clap_event_param_value *RESTRICT>(event_header) };
 							plugin_data->_Plugin->SetParameterPlain(event->param_id, static_cast<float32>(event->value));
+							plugin_data->_HostLastSeenParameterValues[event->param_id] = static_cast<float32>(event->value);
 
 							break;
 						}
@@ -179,6 +183,41 @@ namespace CLAPPlugin
 		for (uint8 channel_index{ 0 }; channel_index < number_of_channels; ++channel_index)
 		{
 			Memory::Copy(process->audio_outputs[0].data32[channel_index], plugin_data->_Outputs.At(channel_index).Data(), number_of_samples * sizeof(float32));
+		}
+
+		//Communicate output events.
+		if (process->out_events)
+		{
+			for (uint64 parameter_index{ 0 }; parameter_index < plugin_data->_Plugin->GetNumberOfParameters(); ++parameter_index)
+			{
+				const float32 host_last_seen_value{ plugin_data->_HostLastSeenParameterValues[parameter_index] };
+				const float32 current_value{ plugin_data->_Plugin->GetParameterCurrentPlain(parameter_index) };
+
+				if (host_last_seen_value == current_value)
+				{
+					continue;
+				}
+
+				clap_event_param_value event;
+
+				event.header.size = sizeof(clap_event_param_value);
+				event.header.type = 0;
+				event.header.space_id = 0;
+				event.header.type = CLAP_EVENT_PARAM_VALUE;
+				event.header.flags = 0;
+				event.param_id = static_cast<clap_id>(parameter_index);
+				event.cookie = nullptr;
+				event.note_id = -1;
+				event.port_index = -1;
+				event.channel = -1;
+				event.key = -1;
+				event.value = static_cast<float64>(current_value);
+
+				if (process->out_events->try_push(process->out_events, reinterpret_cast<const clap_event_header *const RESTRICT>(&event)))
+				{
+					plugin_data->_HostLastSeenParameterValues[parameter_index] = current_value;
+				}
+			}
 		}
 
 		//We can continue from here!

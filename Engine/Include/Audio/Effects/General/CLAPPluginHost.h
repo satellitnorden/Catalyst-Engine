@@ -16,7 +16,7 @@ class CLAPPluginHost final : public PluginHost
 public:
 
 	//Constants.
-	constexpr static uint64 IMPLEMENTATION_SIZE{ 2'048 };
+	constexpr static uint64 IMPLEMENTATION_SIZE{ 4'096 };
 
 	/*
 	*	Default constructor.
@@ -144,8 +144,18 @@ private:
 	NO_DISCARD const void *const RESTRICT GetThreadCheckExtension() NOEXCEPT;
 
 	/*
+	*	Returns the timer support extension.
+	*/
+	NO_DISCARD const void *const RESTRICT GetTimerSupportExtension() NOEXCEPT;
+
+	/*
 	*	Processes the incoming parameter value changes.
 	*/
 	void ProcessIncomingParameterValueChanges() NOEXCEPT;
+
+	/*
+	*	Processes the outgoing parameter value changes.
+	*/
+	void ProcessOutgoingParameterValueChanges() NOEXCEPT;
 
 };

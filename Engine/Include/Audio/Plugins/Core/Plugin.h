@@ -415,7 +415,7 @@ namespace Audio
 			/*
 			*	The current.
 			*	This is used mainly for the main thread,
-			*	It is assumed that the audio thread will access the current value through the actual stored variable referenced y the '_Data' variable instead.
+			*	It is assumed that the audio thread will access the current value through the actual stored variable referenced through the '_Data' variable instead.
 			*/
 			Atomic<float32> _Current;
 

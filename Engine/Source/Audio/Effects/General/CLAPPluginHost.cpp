@@ -2,6 +2,7 @@
 #include <Audio/Effects/General/CLAPPluginHost.h>
 
 //Core.
+#include <Core/General/DeltaTimer.h>
 #include <Core/General/Print.h>
 
 //Concurrency.
@@ -19,6 +20,26 @@
 //Third party.
 #include <ThirdParty/CLAP/ext/draft/resource-directory.h>
 #include <ThirdParty/CLAP/clap.h>
+
+/*
+*	CLAP event class definition.
+*/
+class CLAPEvent final
+{
+
+public:
+
+	//Store all possible event types as a union.
+	union
+	{
+		//The header.
+		clap_event_header_t _Header;
+
+		//The parameter value event.
+		clap_event_param_value_t _ParameterValue;
+	};
+
+};
 
 /*
 *	CLAP Parameter value change class definition.
@@ -40,18 +61,24 @@ public:
 };
 
 /*
-*	CLAP event class definition.
+*	CLAP timer class definition.
 */
-class CLAPEvent final
+class CLAPTimer final
 {
 
 public:
 
-	//Store all possible event types as a union.
-	union
-	{
-		clap_event_param_value_t _ParameterValue;
-	};
+	//The identifier.
+	clap_id _Identifier;
+
+	//The period.
+	uint32_t _Period;
+
+	//The delta timer.
+	DeltaTimer<float32> _DeltaTimer;
+
+	//The time since the last update.
+	float32 _TimeSinceLastUpdate{ 0.0f };
 
 };
 
@@ -87,11 +114,17 @@ public:
 	//The host thread check extension.
 	clap_host_thread_check _HostThreadCheckExtension;
 
+	//The host timer extension.
+	clap_host_timer_support _HostTimerSupportExtension;
+
 	//THe plugin GUI extension.
 	const clap_plugin_gui *RESTRICT _PluginGUIExtension{ nullptr };
 
 	//THe plugin params extension.
 	const clap_plugin_params *RESTRICT _PluginParamsExtension{ nullptr };
+
+	//THe plugin timer support extension.
+	const clap_plugin_timer_support *RESTRICT _PluginTimerSupportExtension{ nullptr };
 
 	//The parent window.
 	Platform::WindowHandle _ParentWindow{ Platform::INVALID_WINDOW_HANDLE };
@@ -102,8 +135,17 @@ public:
 	//Denotes whether or not the plugin wants a main thread update.
 	AtomicFlag _PluginWantsMainThreadUpdate;
 
+	//The timer identifier generator.
+	clap_id _TimerIdentifierGenerator{ 1 };
+
+	//The timers.
+	DynamicArray<CLAPTimer> _Timers;
+
 	//The incoming parameter value changes.
 	AtomicQueue<CLAPParameterValueChange, 64, AtomicQueueMode::MULTIPLE, AtomicQueueMode::MULTIPLE> _IncomingParameterValueChanges;
+
+	//The outgoing parameter value changes.
+	AtomicQueue<CLAPParameterValueChange, 64, AtomicQueueMode::MULTIPLE, AtomicQueueMode::MULTIPLE> _OutgoingParameterValueChanges;
 
 	//The input events.
 	DynamicArray<CLAPEvent> _InputEvents;
@@ -157,12 +199,31 @@ void CLAPPluginHost::MainThreadUpdate() NOEXCEPT
 	//Cache the implementation.
 	CLAPPluginHostImplementation *const RESTRICT implementation{ Implementation() };
 
+	//Process outgoing parameter value changes.
+	ProcessOutgoingParameterValueChanges();
+
 	//Update the plugin, if requested.
 	if (implementation->_PluginWantsMainThreadUpdate.IsSet())
 	{
 		implementation->_Plugin->on_main_thread(implementation->_Plugin);
 
 		implementation->_PluginWantsMainThreadUpdate.Clear();
+	}
+
+	//Update timers.
+	for (CLAPTimer &timer : implementation->_Timers)
+	{
+		timer._TimeSinceLastUpdate += timer._DeltaTimer.Update();
+
+		if (timer._TimeSinceLastUpdate >= (1.0f / static_cast<float32>(timer._Period)))
+		{
+			if (implementation->_PluginTimerSupportExtension)
+			{
+				implementation->_PluginTimerSupportExtension->on_timer(implementation->_Plugin, timer._Identifier);
+			}
+
+			timer._TimeSinceLastUpdate = 0.0f;
+		}
 	}
 }
 
@@ -285,6 +346,9 @@ NO_DISCARD bool CLAPPluginHost::Initialize(const char *const RESTRICT plugin_fil
 		return false;
 	}
 
+	//Set the plugin name.
+	_PluginName = plugin_descriptor->name;
+
 	//Create the plugin.
 	implementation->_Plugin = factory->create_plugin(factory, &implementation->_Host, plugin_descriptor->id);
 
@@ -310,9 +374,6 @@ NO_DISCARD bool CLAPPluginHost::Initialize(const char *const RESTRICT plugin_fil
 		Terminate();
 		return false;
 	}
-
-	//Try to retrieve the plugin GUI extension.
-	implementation->_PluginGUIExtension = static_cast<const clap_plugin_gui *const RESTRICT>(implementation->_Plugin->get_extension(implementation->_Plugin, CLAP_EXT_GUI));
 
 	//Retrieve the parameters.
 	if (implementation->_PluginParamsExtension = static_cast<const clap_plugin_params *const RESTRICT>(implementation->_Plugin->get_extension(implementation->_Plugin, CLAP_EXT_PARAMS)))
@@ -342,6 +403,9 @@ NO_DISCARD bool CLAPPluginHost::Initialize(const char *const RESTRICT plugin_fil
 		}
 	}
 
+	//Retrieve the plugin timer support extension.
+	implementation->_PluginTimerSupportExtension = static_cast<const clap_plugin_timer_support *const RESTRICT>(implementation->_Plugin->get_extension(implementation->_Plugin, CLAP_EXT_TIMER_SUPPORT));
+
 	//We are now initialized!
 	_Initialized = true;
 
@@ -353,6 +417,9 @@ NO_DISCARD bool CLAPPluginHost::Initialize(const char *const RESTRICT plugin_fil
 */
 NO_DISCARD bool CLAPPluginHost::GetParameterPlain(const HashString identifier, float64 *const RESTRICT value) NOEXCEPT
 {
+	//Cache the implementation.
+	CLAPPluginHostImplementation *const RESTRICT implementation{ Implementation() };
+
 	//Can't set parameters if we're not initialized.
 	if (!_Initialized)
 	{
@@ -360,7 +427,7 @@ NO_DISCARD bool CLAPPluginHost::GetParameterPlain(const HashString identifier, f
 	}
 
 	//Find the parameter.
-	const Parameter *const RESTRICT parameter{ FindParameter(identifier) };
+	Parameter *const RESTRICT parameter{ FindParameter(identifier) };
 
 	if (!parameter)
 	{
@@ -504,6 +571,9 @@ NO_DISCARD bool CLAPPluginHost::ShowUI() NOEXCEPT
 		return false;
 	}
 
+	//Try to retrieve the plugin GUI extension.
+	implementation->_PluginGUIExtension = static_cast<const clap_plugin_gui *const RESTRICT>(implementation->_Plugin->get_extension(implementation->_Plugin, CLAP_EXT_GUI));
+
 	//Can't proceed if we don't have the plugin GUI extension.
 	if (!implementation->_PluginGUIExtension)
 	{
@@ -535,7 +605,7 @@ NO_DISCARD bool CLAPPluginHost::ShowUI() NOEXCEPT
 	{
 		Platform::WindowManager::CreateParameters parameters;
 
-		parameters._Title = "TODO: Show name of plugin here.";
+		parameters._Title = _PluginName.Data();
 		parameters._Resolution = Resolution(width, height);
 		parameters._FullScreen = false;
 		parameters._ResolutionIncludesPlatformElements = false;
@@ -769,11 +839,20 @@ void CLAPPluginHost::Process
 	output_events.ctx = &implementation->_OutputEvents;
 	output_events.try_push = [](const struct clap_output_events *list, const clap_event_header_t *event)
 	{
-		const DynamicArray<CLAPEvent> *const RESTRICT events{ static_cast<const DynamicArray<CLAPEvent> *const RESTRICT>(list->ctx) };
+		DynamicArray<CLAPEvent> *const RESTRICT events{ static_cast<DynamicArray<CLAPEvent> *const RESTRICT>(list->ctx) };
 
 		switch (event->type)
 		{
 			case CLAP_EVENT_PARAM_VALUE:
+			{
+				events->Emplace();
+				CLAPEvent &new_event{ events->Back() };
+
+				new_event._ParameterValue = *(reinterpret_cast<const clap_event_param_value_t *const RESTRICT>(event));
+
+				break;
+			}
+
 			case CLAP_EVENT_PARAM_GESTURE_BEGIN:
 			case CLAP_EVENT_PARAM_GESTURE_END:
 			{
@@ -800,6 +879,29 @@ void CLAPPluginHost::Process
 
 	//Clear the input events.
 	implementation->_InputEvents.Clear();
+
+	//Process output events.
+	for (const CLAPEvent &output_event : implementation->_OutputEvents)
+	{
+		switch (output_event._Header.type)
+		{
+			case CLAP_EVENT_PARAM_VALUE:
+			{
+				implementation->_OutgoingParameterValueChanges.Push(CLAPParameterValueChange{ output_event._ParameterValue.param_id, output_event._ParameterValue.cookie, output_event._ParameterValue.value });
+
+				break;
+			}
+
+			default:
+			{
+				//Nothing to do here. (:
+
+				break;
+			}
+		}
+	}
+
+	implementation->_OutputEvents.Clear();
 
 	//Increment the steady time.
 	implementation->_Process.steady_time += static_cast<int64_t>(number_of_samples);
@@ -924,8 +1026,7 @@ NO_DISCARD const void *const RESTRICT CLAPPluginHost::GetExtension(const char *c
 
 	if (StringUtilities::IsEqual(identifier, CLAP_EXT_TIMER_SUPPORT))
 	{
-		//Intentionally not supported.
-		return nullptr;
+		return GetTimerSupportExtension();
 	}
 
 	if (StringUtilities::IsEqual(identifier, CLAP_EXT_TRACK_INFO))
@@ -1099,6 +1200,60 @@ NO_DISCARD const void *const RESTRICT CLAPPluginHost::GetThreadCheckExtension() 
 }
 
 /*
+*	Returns the timer extension.
+*/
+NO_DISCARD const void *const RESTRICT CLAPPluginHost::GetTimerSupportExtension() NOEXCEPT
+{
+	//Cache the implementation.
+	CLAPPluginHostImplementation *const RESTRICT implementation{ Implementation() };
+
+	//Set up the extension.
+	implementation->_HostTimerSupportExtension.register_timer = [](const clap_host_t *host, uint32_t period_ms, clap_id *timer_id)
+	{
+		//Cache the CLAP plugin host.
+		CLAPPluginHost *const RESTRICT clap_plugin_host{ static_cast<CLAPPluginHost *const RESTRICT>(host->host_data) };
+
+		//Cache the implementation.
+		CLAPPluginHostImplementation *const RESTRICT implementation{ clap_plugin_host->Implementation() };
+
+		//Generate the identifier.
+		*timer_id = implementation->_TimerIdentifierGenerator++;
+
+		//Add the timer.
+		implementation->_Timers.Emplace(CLAPTimer{ *timer_id, period_ms });
+
+		//Return success!
+		return true;
+	};
+	implementation->_HostTimerSupportExtension.unregister_timer = [](const clap_host_t *host, clap_id timer_id)
+	{
+		//Cache the CLAP plugin host.
+		CLAPPluginHost *const RESTRICT clap_plugin_host{ static_cast<CLAPPluginHost *const RESTRICT>(host->host_data) };
+
+		//Cache the implementation.
+		CLAPPluginHostImplementation *const RESTRICT implementation{ clap_plugin_host->Implementation() };
+
+		//Remove the timer.
+		for (uint64 i{ 0 }; i < implementation->_Timers.Size(); ++i)
+		{
+			if (implementation->_Timers[i]._Identifier == timer_id)
+			{
+				implementation->_Timers.EraseAt<false>(i);
+
+				return true;
+			}
+		}
+
+		ASSERT(false, "Could not unregister timer!");
+
+		return false;
+	};
+
+	//Return the extension.
+	return &implementation->_HostTimerSupportExtension;
+}
+
+/*
 *	Processes the incoming parameter value changes.
 */
 void CLAPPluginHost::ProcessIncomingParameterValueChanges() NOEXCEPT
@@ -1133,5 +1288,50 @@ void CLAPPluginHost::ProcessIncomingParameterValueChanges() NOEXCEPT
 		input_event._ParameterValue.value = _incoming_parameter_value_change._Value;
 
 		incoming_parameter_value_change = implementation->_IncomingParameterValueChanges.Pop();
+	}
+}
+
+/*
+*	Processes the outgoing parameter value changes.
+*/
+void CLAPPluginHost::ProcessOutgoingParameterValueChanges() NOEXCEPT
+{
+	//Cache the implementation.
+	CLAPPluginHostImplementation *const RESTRICT implementation{ Implementation() };
+
+	//Process the outgoing parameter value change.
+	Optional<CLAPParameterValueChange> outgoing_parameter_value_change{ implementation->_OutgoingParameterValueChanges.Pop() };
+
+	while (outgoing_parameter_value_change.Valid())
+	{
+		const CLAPParameterValueChange &_outgoing_parameter_value_change{ outgoing_parameter_value_change.Get() };
+
+		//Find the parameter.
+		Parameter *RESTRICT parameter{ nullptr };
+
+		for (Parameter &_parameter : _Parameters)
+		{
+			if (_parameter._FormatIdentifier._uint32 == _outgoing_parameter_value_change._Identifier)
+			{
+				parameter = &_parameter;
+
+				break;
+			}
+		}
+
+		if (parameter)
+		{
+			//Retrieve the parameter info.
+			clap_param_info parameter_info;
+
+			if (implementation->_PluginParamsExtension->get_info(implementation->_Plugin, parameter->_Index, &parameter_info))
+			{
+				//Set the value.
+				parameter->_CurrentPlainValue = _outgoing_parameter_value_change._Value;
+				parameter->_CurrentNormalizedValue = (_outgoing_parameter_value_change._Value - parameter_info.min_value) / (parameter_info.max_value - parameter_info.min_value);
+			}
+		}
+
+		outgoing_parameter_value_change = implementation->_OutgoingParameterValueChanges.Pop();
 	}
 }

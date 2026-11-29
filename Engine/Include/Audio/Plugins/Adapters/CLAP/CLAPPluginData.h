@@ -27,6 +27,23 @@ public:
 		
 	}
 
+	/*
+	*	Initializes this CLAP plugin data.
+	*/
+	FORCE_INLINE void Initialize() NOEXCEPT
+	{
+		//Set up the host last seen parameter values.
+		if (_Plugin->GetNumberOfParameters() > 0)
+		{
+			_HostLastSeenParameterValues.Reserve(_Plugin->GetNumberOfParameters());
+
+			for (uint64 parameter_index{ 0 }; parameter_index < _Plugin->GetNumberOfParameters(); ++parameter_index)
+			{
+				_HostLastSeenParameterValues.Emplace(_Plugin->GetParameterCurrentPlain(parameter_index));
+			}
+		}
+	}
+
 	//The plugin.
 	Audio::Plugin *RESTRICT _Plugin;
 
@@ -44,6 +61,9 @@ public:
 
 	//The editor.
 	Audio::PluginEditor _Editor;
+
+	//The host last seen parameter values.
+	DynamicArray<float32> _HostLastSeenParameterValues;
 
 	//The inputs.
 	DynamicArray<DynamicArray<float32>> _Inputs;

@@ -72,11 +72,21 @@ namespace UI
 			const AxisAlignedBoundingBox2D above_text_bounding_box{ GetAboveTextBoundingBox() };
 
 			//Figure out the text.
+			char buffer[64];
 			const char *RESTRICT text{ nullptr };
 
 			if (_AudioPlugin != nullptr && _AudioPluginParameterIndex != UINT64_MAXIMUM)
 			{
-				text = _AudioPlugin->GetParameterDisplayName(_AudioPluginParameterIndex);
+				if (_AudioPlugin->IsParameterEnumeration(_AudioPluginParameterIndex))
+				{
+					_AudioPlugin->PrintParameterValueString(_AudioPluginParameterIndex, buffer, ARRAY_LENGTH(buffer), 1.0f);
+					text = buffer;
+				}
+				
+				else
+				{
+					text = _AudioPlugin->GetParameterDisplayName(_AudioPluginParameterIndex);
+				}
 			}
 
 			if (text)
@@ -185,8 +195,17 @@ namespace UI
 
 				if (_AudioPlugin != nullptr && _AudioPluginParameterIndex != UINT64_MAXIMUM)
 				{
-					_AudioPlugin->PrintParameterValueString(_AudioPluginParameterIndex, buffer, ARRAY_LENGTH(buffer), _AudioPlugin->GetParameterCurrentPlain(_AudioPluginParameterIndex));
-					text = buffer;
+					if (_AudioPlugin->IsParameterEnumeration(_AudioPluginParameterIndex))
+					{
+						_AudioPlugin->PrintParameterValueString(_AudioPluginParameterIndex, buffer, ARRAY_LENGTH(buffer), 0.0f);
+						text = buffer;
+					}
+
+					else
+					{
+						_AudioPlugin->PrintParameterValueString(_AudioPluginParameterIndex, buffer, ARRAY_LENGTH(buffer), _AudioPlugin->GetParameterCurrentPlain(_AudioPluginParameterIndex));
+						text = buffer;
+					}
 				}
 
 				if (text)

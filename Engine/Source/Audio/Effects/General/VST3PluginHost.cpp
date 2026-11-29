@@ -172,7 +172,6 @@ NO_DISCARD bool VST3PluginHost::Initialize(const char *const RESTRICT plugin_fil
 
 	if (!get_plugin_factory_function)
 	{
-		ASSERT(false, "Could not retrieve \"GetPluginFactory()\" function!");
 		Terminate();
 		return false;
 	}
@@ -533,7 +532,7 @@ NO_DISCARD bool VST3PluginHost::SetParameterPlain(const HashString identifier, c
 	VST3PluginHostImplementation *const RESTRICT implementation{ Implementation() };
 
 	//Find the parameter.
-	const Parameter *const RESTRICT parameter{ FindParameter(identifier) };
+	Parameter *const RESTRICT parameter{ FindParameter(identifier) };
 
 	if (!parameter)
 	{
@@ -550,6 +549,10 @@ NO_DISCARD bool VST3PluginHost::SetParameterPlain(const HashString identifier, c
 
 	//Push the parameter value change.
 	implementation->_IncomingParameterValueChanges.Push(VST3ParameterValueChange{ parameter->_FormatIdentifier._uint32, normalized_value });
+
+	//Update the parameter as well.
+	parameter->_CurrentPlainValue = value;
+	parameter->_CurrentNormalizedValue = normalized_value;
 
 	//Return if it succeeded.
 	ASSERT(succeeded, "Failed to set parameter!");
@@ -606,7 +609,7 @@ NO_DISCARD bool VST3PluginHost::SetParameterNormalized(const HashString identifi
 	VST3PluginHostImplementation *const RESTRICT implementation{ Implementation() };
 
 	//Find the parameter.
-	const Parameter *const RESTRICT parameter{ FindParameter(identifier) };
+	Parameter *const RESTRICT parameter{ FindParameter(identifier) };
 
 	if (!parameter)
 	{
@@ -620,6 +623,10 @@ NO_DISCARD bool VST3PluginHost::SetParameterNormalized(const HashString identifi
 
 	//Push the parameter value change.
 	implementation->_IncomingParameterValueChanges.Push(VST3ParameterValueChange{ parameter->_FormatIdentifier._uint32, value });
+
+	//Update the parameter as well.
+	parameter->_CurrentPlainValue = implementation->_EditController->normalizedParamToPlain(parameter->_FormatIdentifier._uint32, value);
+	parameter->_CurrentNormalizedValue = value;
 
 	//Return if it succeeded.
 	ASSERT(succeeded, "Failed to set parameter!");
@@ -1148,6 +1155,12 @@ NO_DISCARD bool VST3PluginHost::TerminateEditController() NOEXCEPT
 {
 	//Cache the implementation.
 	VST3PluginHostImplementation *const RESTRICT implementation{ Implementation() };
+
+	//Nothing to terminate if we don't have an edit controller yet. (:
+	if (!implementation->_EditController)
+	{
+		return true;
+	}
 
 	//If the audio effect component _is_ the edit controller, then it will be terminate, so no need to do it here.
 	if (!VST3::Utilities::Compareobjects(implementation->_AudioEffectComponent, implementation->_EditController))
