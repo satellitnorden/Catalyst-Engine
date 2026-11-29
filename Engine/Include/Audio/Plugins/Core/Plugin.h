@@ -261,6 +261,7 @@ namespace Audio
 				UINT32,
 
 				ENUMERATION,
+				FREQUENCY,
 				GAIN,
 				PERCENT,
 				TIME

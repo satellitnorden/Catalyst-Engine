@@ -74,6 +74,7 @@ namespace Audio
 				return true;
 			}
 
+			case Parameter::Type::FREQUENCY:
 			case Parameter::Type::GAIN:
 			case Parameter::Type::PERCENT:
 			case Parameter::Type::TIME:
@@ -103,7 +104,25 @@ namespace Audio
 	*/
 	FORCE_INLINE NO_DISCARD float32 Plugin::ParameterPlainToNormalized(const uint64 index, const float32 value) const NOEXCEPT
 	{
-		return BaseMath::Clamp<float32>((value - _Parameters[index]._Minimum) / (_Parameters[index]._Maximum - _Parameters[index]._Minimum), 0.0f, 1.0f);
+		const Parameter &parameter{ _Parameters[index] };
+
+		const float32 minimum{ parameter._Minimum };
+		const float32 maximum{ parameter._Maximum };
+
+		const float32 clamped{ BaseMath::Clamp<float32>(value, minimum, maximum) };
+
+		switch (parameter._Type)
+		{
+			case Parameter::Type::FREQUENCY:
+			{
+				return BaseMath::Clamp<float32>(std::log(clamped / minimum) / std::log(maximum / minimum), 0.0f, 1.0f);
+			}
+
+			default:
+			{
+				return BaseMath::Clamp<float32>((clamped - minimum) / (maximum - minimum), 0.0f, 1.0f);
+			}
+		}
 	}
 
 	/*
@@ -111,7 +130,25 @@ namespace Audio
 	*/
 	FORCE_INLINE NO_DISCARD float32 Plugin::ParameterNormalizedToPlain(const uint64 index, const float32 value) const NOEXCEPT
 	{
-		return BaseMath::LinearlyInterpolate(_Parameters[index]._Minimum, _Parameters[index]._Maximum, BaseMath::Clamp<float32>(value, 0.0f, 1.0f));
+		const Parameter &parameter{ _Parameters[index] };
+
+		const float32 minimum{ parameter._Minimum };
+		const float32 maximum{ parameter._Maximum };
+
+		const float32 clamped{ BaseMath::Clamp<float32>(value, 0.0f, 1.0f) };
+
+		switch (parameter._Type)
+		{
+			case Parameter::Type::FREQUENCY:
+			{
+				return minimum * std::pow(maximum / minimum, clamped);
+			}
+
+			default:
+			{
+				return BaseMath::LinearlyInterpolate(minimum, maximum, clamped);
+			}
+		}
 	}
 
 	/*
@@ -178,6 +215,11 @@ namespace Audio
 			case Parameter::Type::ENUMERATION:
 			{
 				return 1.0f / (_Parameters[index]._Maximum - _Parameters[index]._Minimum);
+			}
+
+			case Parameter::Type::FREQUENCY:
+			{
+				return 0.0f;
 			}
 
 			case Parameter::Type::GAIN:
@@ -299,6 +341,11 @@ namespace Audio
 				return "";
 			}
 
+			case Parameter::Type::FREQUENCY:
+			{
+				return "Hz";
+			}
+
 			case Parameter::Type::GAIN:
 			{
 				return "dB";
@@ -361,6 +408,21 @@ namespace Audio
 			case Parameter::Type::ENUMERATION:
 			{
 				SNPRINTF(buffer, buffer_capacity, "%s", _Parameters[index]._EnumerationNames[BaseMath::Round<uint32>(value)].Data());
+
+				return true;
+			}
+
+			case Parameter::Type::FREQUENCY:
+			{
+				if (value >= 1'000.0f)
+				{
+					SNPRINTF(buffer, buffer_capacity, "%.1fKHz", value / 1'000.0f);
+				}
+
+				else
+				{
+					SNPRINTF(buffer, buffer_capacity, "%.0fHz", value);
+				}
 
 				return true;
 			}
@@ -445,9 +507,16 @@ namespace Audio
 				break;
 			}
 
+			case Parameter::Type::FREQUENCY:
+			{
+				*static_cast<float32 *const RESTRICT>(_Parameters[index]._Data) = value;
+
+				break;
+			}
+
 			case Parameter::Type::GAIN:
 			{
-				*static_cast<float32 *const RESTRICT>(_Parameters[index]._Data) = Audio::DecibelsToGain(value);
+				*static_cast<float32* const RESTRICT>(_Parameters[index]._Data) = Audio::DecibelsToGain(value);
 
 				break;
 			}
@@ -507,6 +576,11 @@ namespace Audio
 			case Parameter::Type::ENUMERATION:
 			{
 				return BaseMath::Round<float32>(*static_cast<const uint32 *const RESTRICT>(data));
+			}
+
+			case Parameter::Type::FREQUENCY:
+			{
+				return *static_cast<const float32 *const RESTRICT>(data);
 			}
 
 			case Parameter::Type::GAIN:

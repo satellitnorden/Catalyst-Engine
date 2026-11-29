@@ -210,6 +210,32 @@ bool ContentSystem::Compile(const char *const RESTRICT directory_path) NOEXCEPT
 	std::filesystem::create_directories(compiled_directory_path);
 	std::filesystem::create_directories(collections_directory_path);
 
+	//Put .gitignore files into the compiled directories, they should not be pushed to a repository.
+	{
+		constexpr auto AddGitignoreFile
+		{
+			[](const char *const RESTRICT directory_path)
+			{
+				char file_path[MAXIMUM_FILE_PATH_LENGTH];
+				SPRINTF(file_path, "%s/.gitignore", directory_path);
+
+				std::ofstream file{ file_path };
+
+				file << "#Ignore everything in this directory." << std::endl;
+				file << "*" << std::endl;
+				file << std::endl;
+
+				file << "#Except this file!" << std::endl;
+				file << "!.gitignore";
+
+				file.close();
+			}
+		};
+
+		AddGitignoreFile(compiled_directory_path);
+		AddGitignoreFile(collections_directory_path);
+	}
+
 	//Call PreCompile() on all asset compilers.
 	for (AssetCompiler *const RESTRICT asset_compiler : _AssetCompilers.ValueIterator())
 	{

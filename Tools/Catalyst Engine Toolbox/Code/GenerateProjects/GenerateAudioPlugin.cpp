@@ -258,7 +258,7 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 		char buffer[256];
 		PRINT_BUFFER(buffer, "%s/%s.h", CodeDirectory(audio_plugin).c_str(), audio_plugin._ClassName.c_str());
 
-		if (!audio_plugin._Locked)
+		if (!audio_plugin._Locked || !std::filesystem::exists(buffer))
 		{
 			std::ofstream file{ buffer };
 
@@ -369,7 +369,7 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 		char buffer[256];
 		PRINT_BUFFER(buffer, "%s/%s.cpp", CodeDirectory(audio_plugin).c_str(), audio_plugin._ClassName.c_str());
 
-		if (!audio_plugin._Locked)
+		if (!audio_plugin._Locked || !std::filesystem::exists(buffer))
 		{
 			std::ofstream file{ buffer };
 
@@ -450,7 +450,7 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 		char buffer[256];
 		PRINT_BUFFER(buffer, "%s/%sStandaloneMain.h", CodeDirectory(audio_plugin).c_str(), audio_plugin._NameNoSpaces.c_str());
 
-		if (!audio_plugin._Locked)
+		if (!audio_plugin._Locked || !std::filesystem::exists(buffer))
 		{
 			std::ofstream file{ buffer };
 
@@ -487,7 +487,7 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 		char buffer[256];
 		PRINT_BUFFER(buffer, "%s/%sStandaloneMain.cpp", CodeDirectory(audio_plugin).c_str(), audio_plugin._NameNoSpaces.c_str());
 
-		if (!audio_plugin._Locked)
+		if (!audio_plugin._Locked || !std::filesystem::exists(buffer))
 		{
 			std::ofstream file{ buffer };
 
@@ -539,7 +539,7 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 		char buffer[256];
 		PRINT_BUFFER(buffer, "%s/%sUIScene.h", CodeDirectory(audio_plugin).c_str(), audio_plugin._NameNoSpaces.c_str());
 
-		if (!audio_plugin._Locked)
+		if (!audio_plugin._Locked || !std::filesystem::exists(buffer))
 		{
 			std::ofstream file{ buffer };
 
@@ -601,7 +601,7 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 		char buffer[256];
 		PRINT_BUFFER(buffer, "%s/%sUIScene.cpp", CodeDirectory(audio_plugin).c_str(), audio_plugin._NameNoSpaces.c_str());
 
-		if (!audio_plugin._Locked)
+		if (!audio_plugin._Locked || !std::filesystem::exists(buffer))
 		{
 			std::ofstream file{ buffer };
 
