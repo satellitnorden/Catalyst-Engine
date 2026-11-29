@@ -68,7 +68,7 @@ public:
   {
     if (parsers_.find(name) != parsers_.end())
     {
-      throw std::runtime_error("Config parser already registered for: " + name);
+      return;
     }
     parsers_[name] = std::move(func);
   }
