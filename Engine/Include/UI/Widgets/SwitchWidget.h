@@ -70,6 +70,16 @@ namespace UI
 		}
 
 		/*
+		*	Sets whether or not to render the text above.
+		*/
+		FORCE_INLINE NO_DISCARD SwitchWidget *const RESTRICT SetRenderTextAbove(const bool value) NOEXCEPT
+		{
+			_RenderTextAbove = value;
+
+			return this;
+		}
+
+		/*
 		*	Renders this widget.
 		*/
 		void Render(const UI::RenderContext &context) NOEXCEPT override;
@@ -93,6 +103,9 @@ namespace UI
 
 		//The texture indices.
 		StaticArray<uint32, 2> _TextureIndices;
+
+		//Denotes whether or not to render the text above.
+		bool _RenderTextAbove{ true };
 
 		/*
 		*	The on end press callback.

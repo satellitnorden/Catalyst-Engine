@@ -56,7 +56,8 @@ namespace Audio
 
 			DISTORTION,
 			SAMPLER,
-			SYNTHESIZER
+			SYNTHESIZER,
+			UTILITY
 		};
 
 		/*

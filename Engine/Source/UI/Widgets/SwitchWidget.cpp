@@ -67,6 +67,7 @@ namespace UI
 	void SwitchWidget::Render(const UI::RenderContext &context) NOEXCEPT
 	{
 		//Render the text above.
+		if (_RenderTextAbove)
 		{
 			//Retrieve the bounding box.
 			const AxisAlignedBoundingBox2D above_text_bounding_box{ GetAboveTextBoundingBox() };
@@ -324,7 +325,7 @@ namespace UI
 				Vector2<float32>
 				(
 					_AxisAlignedBoundingBox._Maximum._X,
-					_AxisAlignedBoundingBox._Maximum._Y - _Parent->_Parent->GetStyle()._MediumTextScale
+					_AxisAlignedBoundingBox._Maximum._Y - (_RenderTextAbove ? _Parent->_Parent->GetStyle()._MediumTextScale : 0.0f)
 				)
 			};
 		}

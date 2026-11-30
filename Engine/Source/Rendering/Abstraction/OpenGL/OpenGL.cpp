@@ -13,7 +13,7 @@ namespace OpenGL
 	void RetrieveOpenGLFunctionPointers() NOEXCEPT
 	{
 		const int32 version{ gladLoaderLoadGL() };
-		LOG_INFORMATION("Load OpenGL function pointers for version %i.%i", GLAD_VERSION_MAJOR(version), GLAD_VERSION_MINOR(version));
+		LOG_INFORMATION("Loaded OpenGL function pointers for version %i.%i", GLAD_VERSION_MAJOR(version), GLAD_VERSION_MINOR(version));
 
 	}
 }

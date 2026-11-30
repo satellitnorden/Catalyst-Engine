@@ -97,6 +97,13 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 				break;
 			}
 
+			case Audio::Plugin::SubCategory::UTILITY:
+			{
+				FEATURES[1] = CLAP_PLUGIN_FEATURE_UTILITY;
+
+				break;
+			}
+
 			default:
 			{
 				ASSERT(false, "Invalid case!");

@@ -330,6 +330,12 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 			file << std::endl;
 
 			file << "\t/*" << std::endl;
+			file << "\t*\tCallback for when the sample rate changed." << std::endl;
+			file << "\t*/" << std::endl;
+			file << "\tvoid OnSampleRateChanged() NOEXCEPT override;" << std::endl;
+			file << std::endl;
+
+			file << "\t/*" << std::endl;
 			file << "\t*\tCallback for this plugin to process the given buffer." << std::endl;
 			file << "\t*/" << std::endl;
 			file << "\tvoid Process" << std::endl;
@@ -411,6 +417,15 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 			file << "\t//Add the UI scene." << std::endl;
 			file << "\t_UIScene = context._UISystem->AddScene<" << audio_plugin._NameNoSpaces.c_str() << "UIScene>();" << std::endl;
 			file << "\t_UIScene->SetPlugin(this);" << std::endl;
+			file << "}" << std::endl;
+			file << std::endl;
+
+			file << "/*" << std::endl;
+			file << "*\tCallback for when the sample rate changed." << std::endl;
+			file << "*/" << std::endl;
+			file << "void " << audio_plugin._ClassName.c_str() << "::OnSampleRateChanged() NOEXCEPT" << std::endl;
+			file << "{" << std::endl;
+			file << std::endl;
 			file << "}" << std::endl;
 			file << std::endl;
 
