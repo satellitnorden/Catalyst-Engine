@@ -1,4 +1,5 @@
 //Header file.
+#include <Concurrency/Concurrency.h>
 #include <Audio/Backends/RtAudioAudioBackend.h>
 
 //Core.
@@ -242,11 +243,19 @@ RtAudioAudioBackend::RtAudioAudioBackend
 */
 RtAudioAudioBackend::~RtAudioAudioBackend() NOEXCEPT
 {
+	ASSERT(Concurrency::CurrentThread::IsMainThread(), "Only call this on the main thread!");
+
 	//Stop the stream.
-	_RtAudio->stopStream();
+	if (_RtAudio->isStreamRunning())
+	{
+		_RtAudio->stopStream();
+	}
 
 	//Close the stream.
-	_RtAudio->closeStream();
+	if (_RtAudio->isStreamOpen())
+	{
+		_RtAudio->closeStream();
+	}
 
 	//Destroy the RT Audio object.
 	delete _RtAudio;
