@@ -2,6 +2,16 @@
 //Header file.
 #include <Concurrency/Thread.h>
 
+//Math.
+#include <Math/Core/BaseMath.h>
+
+//Systems.
+#include <Systems/LogSystem.h>
+
+//Third party.
+#include <pthread.h>
+#include <sched.h>
+
 //STL.
 #include <thread>
 
@@ -82,11 +92,34 @@ void Thread::Launch() NOEXCEPT
 	}
 
 	//Retrieve the native handle.
-	std::thread::native_handle_type native_handle{ static_cast<std::thread *const RESTRICT>(_PlatformData)->native_handle() };
+	const pthread_t native_handle{ static_cast<std::thread *const RESTRICT>(_PlatformData)->native_handle() };
 
-	//TODO: Set the thread priority.
+	//Set the thread priority.
 	{
-		
+		sched_param parameters;
+
+		const int32 minimum_priority{ sched_get_priority_min(SCHED_FIFO) };
+		const int32 maximum_priority{ sched_get_priority_max(SCHED_FIFO) };
+
+		const int32 priority
+		{ 
+			static_cast<int32>
+			(
+				BaseMath::LinearlyInterpolate
+				(
+					static_cast<float32>(minimum_priority),
+					static_cast<float32>(maximum_priority),
+					static_cast<float32>(_Priority) / static_cast<float32>(Priority::HIGHEST)
+				)
+			)
+		};
+
+		parameters.sched_priority = priority;
+
+		if (pthread_setschedparam(native_handle, SCHED_FIFO, &parameters) != 0)
+		{
+			LOG_ERROR("Failed to set priority on thread!");
+		}
 	}
 
 #if !defined(CATALYST_CONFIGURATION_FINAL)
