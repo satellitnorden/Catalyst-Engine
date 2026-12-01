@@ -34,7 +34,7 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 	"A plugin. (:",						//description
 	[]()
 	{
-		static const char *FEATURES[3];
+		static const char *FEATURES[4];
 
 		switch (AudioPluginGlue::GetMainCategory())
 		{
@@ -76,6 +76,13 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 				break;
 			}
 
+			case Audio::Plugin::SubCategory::DELAY:
+			{
+				FEATURES[1] = CLAP_PLUGIN_FEATURE_DELAY;
+
+				break;
+			}
+
 			case Audio::Plugin::SubCategory::DISTORTION:
 			{
 				FEATURES[1] = CLAP_PLUGIN_FEATURE_DISTORTION;
@@ -112,7 +119,9 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 			}
 		}
 
-		FEATURES[2] = nullptr;
+		FEATURES[2] = CLAP_PLUGIN_FEATURE_STEREO;
+
+		FEATURES[3] = nullptr;
 
 		return FEATURES;
 	}()//features

@@ -320,7 +320,7 @@ NO_DISCARD bool UISystem::AnyWidgetBlockingPosition(const Vector2<float32> posit
 					return false;
 				}
 
-				if (_widget->IsEnabled() && _widget->GetAxisAlignedBoundingBox().IsInside(position))
+				if (_widget->IsEnabled() && _widget->IsInside(position))
 				{
 					return true;
 				}

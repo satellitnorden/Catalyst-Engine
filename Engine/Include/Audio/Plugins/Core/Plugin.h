@@ -54,6 +54,7 @@ namespace Audio
 		{
 			NONE,
 
+			DELAY,
 			DISTORTION,
 			SAMPLER,
 			SYNTHESIZER,

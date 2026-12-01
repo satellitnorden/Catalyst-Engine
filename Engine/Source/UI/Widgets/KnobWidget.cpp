@@ -18,8 +18,11 @@ namespace UI
 		//Set up the clickable interface.
 		_ClickableInterface._IsInside = [](const Widget *const RESTRICT widget, ClickableInterface *const RESTRICT clickable_interface, const Vector2<float32> position)
 		{
+			//Cache the knob widget.
+			const KnobWidget *const RESTRICT knob_widget{ static_cast<const KnobWidget *const RESTRICT>(widget) };
+
 			//Retrieve the knob bounding box.
-			const AxisAlignedBoundingBox2D knob_bounding_box{ static_cast<const KnobWidget *const RESTRICT>(widget)->GetKnobBoundingBox() };
+			const AxisAlignedBoundingBox2D knob_bounding_box{ knob_widget->GetKnobBoundingBox() };
 
 			//Calculate the center.
 			const Vector2<float32> center{ AxisAlignedBoundingBox2D::CalculateCenter(knob_bounding_box) };
@@ -130,7 +133,7 @@ namespace UI
 		//Render the knob.
 		{
 			//Retrieve the bounding box.
-			const AxisAlignedBoundingBox2D knob_bounding_box{ GetKnobBoundingBox() };
+			AxisAlignedBoundingBox2D knob_bounding_box{ GetKnobBoundingBox() };
 
 			//Figure out the angle factor.
 			float32 angle_factor{ 0.5f };
@@ -203,6 +206,20 @@ namespace UI
 
 			else
 			{
+				//Apply the radius fraction.
+				if (_RadiusFraction != 1.0f)
+				{
+					const Vector2<float32> modified_dimensions{ knob_bounding_box.Dimensions() / _RadiusFraction };
+					const Vector2<float32> difference{ modified_dimensions - knob_bounding_box.Dimensions() };
+					const Vector2<float32> half_difference{ difference * 0.5f };
+
+					knob_bounding_box._Minimum._X -= half_difference._X;
+					knob_bounding_box._Minimum._Y -= half_difference._Y;
+
+					knob_bounding_box._Maximum._X += half_difference._X;
+					knob_bounding_box._Maximum._Y += half_difference._Y;
+				}
+
 				//Figure out the texture index.
 				const uint32 texture_index{ static_cast<uint32>(static_cast<float32>(_TextureIndices.LastIndex() * angle_factor)) };
 

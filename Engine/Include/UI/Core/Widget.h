@@ -134,6 +134,14 @@ namespace UI
 		}
 
 		/*
+		*	Returns if the given position is inside the widget.
+		*/
+		FORCE_INLINE virtual NO_DISCARD bool IsInside(const Vector2<float32> &position) NOEXCEPT
+		{
+			return _AxisAlignedBoundingBox.IsInside(position);
+		}
+
+		/*
 		*	Returns the number of clickable interfaces.
 		*/
 		FORCE_INLINE virtual NO_DISCARD uint64 GetNumberOfClickableInterfaces() NOEXCEPT

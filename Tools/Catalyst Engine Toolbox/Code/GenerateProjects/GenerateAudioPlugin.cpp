@@ -442,11 +442,12 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 			file << ") NOEXCEPT" << std::endl;
 			file << "{" << std::endl;
 			file << std::endl;
-			file << "}" << std::endl;
-			file << std::endl;
+			file << "}";
 
 			if (DoesMIDIIn(audio_plugin))
 			{
+				file << std::endl;
+				file << std::endl;
 				file << "/*" << std::endl;
 				file << "*\tCallback for this plugin when it receives MIDI messages." << std::endl;
 				file << "*/" << std::endl;
@@ -709,8 +710,7 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 
 			file << "\t//End the container." << std::endl;
 			file << "\tEndContainer(context);" << std::endl;
-			file << "}" << std::endl;
-			file << std::endl;
+			file << "}";
 
 			file.close();
 		}

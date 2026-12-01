@@ -32,6 +32,14 @@ namespace UI
 		void OnParentAvailable() NOEXCEPT override;
 
 		/*
+		*	Returns if the given position is inside the widget.
+		*/
+		FORCE_INLINE NO_DISCARD bool IsInside(const Vector2<float32> &position) NOEXCEPT override
+		{
+			return _ClickableInterface._IsInside(this, &_ClickableInterface, position);
+		}
+
+		/*
 		*	Returns the number of clickable interfaces.
 		*/
 		FORCE_INLINE NO_DISCARD uint64 GetNumberOfClickableInterfaces() NOEXCEPT override
@@ -69,6 +77,16 @@ namespace UI
 		}
 
 		/*
+		*	Sets the radius fraction.
+		*/
+		FORCE_INLINE NO_DISCARD KnobWidget *const RESTRICT SetRadiusFraction(const float32 value) NOEXCEPT
+		{
+			_RadiusFraction = value;
+
+			return this;
+		}
+
+		/*
 		*	Renders this widget.
 		*/
 		void Render(const UI::RenderContext &context) NOEXCEPT override;
@@ -95,6 +113,9 @@ namespace UI
 
 		//The texture indices.
 		DynamicArray<uint32> _TextureIndices;
+
+		//The radius fraction.
+		float32 _RadiusFraction{ 1.0f };
 
 		/*
 		*	Callback for when this knob is pressed.
