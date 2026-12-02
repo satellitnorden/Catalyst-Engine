@@ -369,7 +369,16 @@ private:
 	};
 
 	//The requested backend.
-	Audio::Backend _RequestedBackend{ Audio::Backend::WASAPI };
+	Audio::Backend _RequestedBackend
+	{
+	#if defined(CATALYST_PLATFORM_WINDOWS)
+		Audio::Backend::WASAPI
+	#elif defined(CATALYST_PLATFORM_LINUX)
+		Audio::Backend::PULSE
+	#else
+		#error "Unknown platform!"
+	#endif
+	};
 
 	//The requested audio device.
 	AudioDeviceInformation _RequestedAudioDevice;

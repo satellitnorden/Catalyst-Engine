@@ -253,8 +253,8 @@ public:
 	template <bool CONSTRUCT>
 	FORCE_INLINE void Upsize(const uint64 new_capacity) NOEXCEPT
 	{
-		_Keys.Upsize<CONSTRUCT>(new_capacity);
-		_Values.Upsize<CONSTRUCT>(new_capacity);
+		_Keys.template Upsize<CONSTRUCT>(new_capacity);
+		_Values.template Upsize<CONSTRUCT>(new_capacity);
 	}
 
 private:

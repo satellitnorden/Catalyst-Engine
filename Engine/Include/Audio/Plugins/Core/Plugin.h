@@ -54,10 +54,13 @@ namespace Audio
 		{
 			NONE,
 
+			COMPRESSOR,
 			DELAY,
 			DISTORTION,
+			GATE,
 			SAMPLER,
 			SYNTHESIZER,
+			TREMOLO,
 			UTILITY
 		};
 
@@ -259,6 +262,7 @@ namespace Audio
 				NONE,
 
 				BOOL,
+				FLOAT32,
 				INT32,
 				UINT32,
 

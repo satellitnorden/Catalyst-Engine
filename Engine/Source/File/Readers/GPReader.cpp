@@ -410,7 +410,7 @@ NO_DISCARD bool GPReader::Read(const char *const RESTRICT file_path, Tablature *
 			if (StringUtilities::IsEqual(type_node.child_value(), "Tempo"))
 			{
 				const pugi::xml_node bar_node{ automation_node.child("Bar") };
-				const uint32 bar_index{ std::stoul(bar_node.child_value()) };
+				const uint32 bar_index{ static_cast<uint32>(std::stoul(bar_node.child_value())) };
 				const pugi::xml_node value_node{ automation_node.child("Value") };
 				const float64 tempo{ std::stod(value_node.child_value()) };
 
@@ -694,7 +694,7 @@ NO_DISCARD bool GPReader::Read(const char *const RESTRICT file_path, Tablature *
 					constexpr uint32 SLIDE_OUT_BIT{ BIT(2) };
 					constexpr uint32 SLIDE_UP_BIT{ BIT(3) };
 
-					const uint32 flags{ std::stoul(property_node.child("Flags").child_value()) };
+					const uint32 flags{ static_cast<uint32>(std::stoul(property_node.child("Flags").child_value())) };
 
 					//Add the flag.
 					if (TEST_BIT(flags, SHIFT_SLIDE_BIT))

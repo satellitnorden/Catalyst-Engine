@@ -2,6 +2,7 @@
 
 //Core.
 #include <Core/Essential/CatalystEssential.h>
+#include <Core/General/DynamicString.h>
 
 //Audio.
 #include <Audio/Plugins/Core/Plugin.h>
@@ -20,6 +21,9 @@ namespace UI
 	{
 
 	public:
+
+		//Type aliases.
+		using OnValueChangedCallback = void(*)(UI::Scene *const RESTRICT scene, const bool new_value);
 
 		/*
 		*	Default constructor.
@@ -45,6 +49,42 @@ namespace UI
 		FORCE_INLINE NO_DISCARD UI::ClickableInterface *const RESTRICT GetClickableInterface(const uint64 index) NOEXCEPT override
 		{
 			return &_ClickableInterface;
+		}
+
+		/*
+		*	Sets the value.
+		*/
+		FORCE_INLINE SwitchWidget *const RESTRICT SetValue(const bool value) NOEXCEPT
+		{
+			_Value = value;
+			return this;
+		}
+
+		/*
+		*	Sets the text.
+		*/
+		FORCE_INLINE SwitchWidget *const RESTRICT SetText(const char *const RESTRICT text) NOEXCEPT
+		{
+			_Text = text;
+			return this;
+		}
+
+		/*
+		*	Sets the text scale.
+		*/
+		FORCE_INLINE SwitchWidget *const RESTRICT SetTextScale(const float32 value) NOEXCEPT
+		{
+			_TextScale = value;
+			return this;
+		}
+
+		/*
+		*	Sets the on value changed callback.
+		*/
+		FORCE_INLINE SwitchWidget *const RESTRICT SetOnValueChangedCallback(const OnValueChangedCallback callback) NOEXCEPT
+		{
+			_OnValueChangedCallback = callback;
+			return this;
 		}
 
 		/*
@@ -91,6 +131,18 @@ namespace UI
 
 		//The style.
 		UI::Style _Style;
+
+		//The value.
+		bool _Value{ false };
+
+		//The text.
+		DynamicString _Text;
+
+		//The text scale.
+		float32 _TextScale;
+
+		//The on value changed callback.
+		OnValueChangedCallback _OnValueChangedCallback{ nullptr };
 
 		//The audio plugin.
 		Audio::Plugin *RESTRICT _AudioPlugin{ nullptr };

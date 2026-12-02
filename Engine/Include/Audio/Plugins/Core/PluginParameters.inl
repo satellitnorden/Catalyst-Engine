@@ -74,6 +74,7 @@ namespace Audio
 				return true;
 			}
 
+			case Parameter::Type::FLOAT32:
 			case Parameter::Type::FREQUENCY:
 			case Parameter::Type::GAIN:
 			case Parameter::Type::PERCENT:
@@ -212,6 +213,11 @@ namespace Audio
 				return 1.0f / (_Parameters[index]._Maximum - _Parameters[index]._Minimum);
 			}
 
+			case Parameter::Type::FLOAT32:
+			{
+				return 1.0f / (_Parameters[index]._Maximum - _Parameters[index]._Minimum);
+			}
+
 			case Parameter::Type::ENUMERATION:
 			{
 				return 1.0f / (_Parameters[index]._Maximum - _Parameters[index]._Minimum);
@@ -336,6 +342,11 @@ namespace Audio
 				return "";
 			}
 
+			case Parameter::Type::FLOAT32:
+			{
+				return "";
+			}
+
 			case Parameter::Type::ENUMERATION:
 			{
 				return "";
@@ -401,6 +412,13 @@ namespace Audio
 			case Parameter::Type::UINT32:
 			{
 				SNPRINTF(buffer, buffer_capacity, "%u", BaseMath::Round<uint32>(value));
+
+				return true;
+			}
+
+			case Parameter::Type::FLOAT32:
+			{
+				SNPRINTF(buffer, buffer_capacity, "%.1f", value);
 
 				return true;
 			}
@@ -500,6 +518,13 @@ namespace Audio
 				break;
 			}
 
+			case Parameter::Type::FLOAT32:
+			{
+				*static_cast<float32 *const RESTRICT>(_Parameters[index]._Data) = value;
+
+				break;
+			}
+
 			case Parameter::Type::ENUMERATION:
 			{
 				*static_cast<uint32 *const RESTRICT>(_Parameters[index]._Data) = BaseMath::Round<uint32>(value);
@@ -571,6 +596,11 @@ namespace Audio
 			case Parameter::Type::UINT32:
 			{
 				return BaseMath::Round<float32>(*static_cast<const uint32 *const RESTRICT>(data));
+			}
+
+			case Parameter::Type::FLOAT32:
+			{
+				return *static_cast<const float32 *const RESTRICT>(data);
 			}
 
 			case Parameter::Type::ENUMERATION:

@@ -7,7 +7,7 @@
 #include <VST3/pluginterfaces/base/funknown.h>
 
 //STD.
-#include <atomic>
+#include <atomic> // IWYU pragma: keep
 
 //Adds VST3 reference counting. Put this inside your class.
 #define VST3_REFERENCE_COUNTING()													\

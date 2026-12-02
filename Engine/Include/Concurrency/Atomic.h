@@ -4,7 +4,7 @@
 #include <Core/Essential/CatalystEssential.h>
 
 //STL.
-#include <atomic>
+#include <atomic> // IWYU pragma: keep
 
 //For now there's no atomic class, just use the standard library one.
 template <typename TYPE>
@@ -26,7 +26,7 @@ public:
 	*/
 	FORCE_INLINE Atomic(const TYPE value) NOEXCEPT
 		:
-		_Atomic(value)
+		_Value(value)
 	{
 
 	}
@@ -36,7 +36,7 @@ public:
 	*/
 	FORCE_INLINE NO_DISCARD TYPE Load() const NOEXCEPT
 	{
-		return _Atomic.load();
+		return _Value.load();
 	}
 
 	/*
@@ -44,7 +44,7 @@ public:
 	*/
 	FORCE_INLINE void Store(const TYPE value) NOEXCEPT
 	{
-		return _Atomic.store(value);
+		return _Value.store(value);
 	}
 
 	/*
@@ -52,7 +52,7 @@ public:
 	*/
 	FORCE_INLINE NO_DISCARD bool CompareExchangeWeak(TYPE &expected, const TYPE desired) NOEXCEPT
 	{
-		return _Atomic.compare_exchange_weak(expected, desired);
+		return _Value.compare_exchange_weak(expected, desired);
 	}
 
 	/*
@@ -60,7 +60,7 @@ public:
 	*/
 	FORCE_INLINE NO_DISCARD TYPE Exchange(const TYPE value) NOEXCEPT
 	{
-		return _Atomic.exchange(value);
+		return _Value.exchange(value);
 	}
 
 	/*
@@ -68,7 +68,7 @@ public:
 	*/
 	FORCE_INLINE NO_DISCARD TYPE FetchAdd(const TYPE value) NOEXCEPT
 	{
-		return _Atomic.fetch_add(value);
+		return _Value.fetch_add(value);
 	}
 
 	/*
@@ -76,12 +76,12 @@ public:
 	*/
 	FORCE_INLINE NO_DISCARD TYPE FetchSub(const TYPE value) NOEXCEPT
 	{
-		return _Atomic.fetch_sub(value);
+		return _Value.fetch_sub(value);
 	}
 
 private:
 
-	//The underlying atomic.
-	std::atomic<TYPE> _Atomic;
+	//The underlying value.
+	std::atomic<TYPE> _Value;
 
 };

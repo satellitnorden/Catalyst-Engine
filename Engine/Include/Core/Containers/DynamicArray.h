@@ -13,10 +13,6 @@ public:
 	*	Default constructor.
 	*/
 	FORCE_INLINE DynamicArray() NOEXCEPT
-		:
-		_Array(nullptr),
-		_Size(0),
-		_Capacity(0)
 	{
 
 	}
@@ -25,10 +21,6 @@ public:
 	*	Constructor taking a single element.
 	*/
 	FORCE_INLINE DynamicArray(const TYPE &element) NOEXCEPT
-		:
-		_Array(nullptr),
-		_Size(0),
-		_Capacity(0)
 	{
 		ReserveConstruct(1);
 
@@ -39,10 +31,6 @@ public:
 	*	Constructor taking an initializer list.
 	*/
 	FORCE_INLINE DynamicArray(const std::initializer_list<TYPE> &initializer_list) NOEXCEPT
-		:
-		_Array(nullptr),
-		_Size(0),
-		_Capacity(0)
 	{
 		if (initializer_list.size() > 0)
 		{
@@ -59,10 +47,6 @@ public:
 	*	Copy constructor.
 	*/
 	FORCE_INLINE DynamicArray(const DynamicArray &other) NOEXCEPT
-		:
-		_Array(nullptr),
-		_Size(0),
-		_Capacity(0)
 	{
 		if (other._Capacity > 0)
 		{
@@ -79,10 +63,6 @@ public:
 	*	Move constructor.
 	*/
 	FORCE_INLINE DynamicArray(DynamicArray &&other) NOEXCEPT
-		:
-		_Array(nullptr),
-		_Size(0),
-		_Capacity(0)
 	{
 		_Array = other._Array;
 		_Size = other._Size;
@@ -97,6 +77,7 @@ public:
 	*	Default destructor.
 	*/
 	FORCE_INLINE ~DynamicArray() NOEXCEPT
+	
 	{
 		Destroy();
 	}
@@ -549,7 +530,7 @@ public:
 		TYPE *const RESTRICT new_array{ new_capacity > 0 ? static_cast<TYPE *const RESTRICT>(Memory::Allocate(sizeof(TYPE) * new_capacity)) : nullptr };
 
 		//Move over all objects from the old array to the new array.
-		if (new_array && _Size > 0)
+		if (new_array && _Array && _Size > 0)
 		{
 			Memory::Copy(new_array, _Array, sizeof(TYPE) * _Size);
 		}
@@ -650,13 +631,13 @@ public:
 private:
 
 	//Pointer to the current array.
-	TYPE *RESTRICT _Array;
+	TYPE *RESTRICT _Array{ nullptr };
 
 	//The current size of this dynamic array.
-	uint64 _Size;
+	uint64 _Size{ 0 };
 
 	//The current capacity of this dynamic array.
-	uint64 _Capacity;
+	uint64 _Capacity{ 0 };
 
 	/*
 	*	Reserves a new chunk of memory, changing the array's capacity, without copying over the old array.

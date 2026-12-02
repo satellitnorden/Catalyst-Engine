@@ -59,6 +59,9 @@ namespace UI
 	{
 		//Grab the style from the scene.
 		_Style = _Parent->_Parent->GetStyle();
+
+		//Set the text scale.
+		_TextScale = _Style._MediumTextScale;
 	}
 
 	/*
@@ -76,7 +79,12 @@ namespace UI
 			char buffer[64];
 			const char *RESTRICT text{ nullptr };
 
-			if (_AudioPlugin != nullptr && _AudioPluginParameterIndex != UINT64_MAXIMUM)
+			if (_Text)
+			{
+				text = _Text.Data();
+			}
+
+			else if (_AudioPlugin != nullptr && _AudioPluginParameterIndex != UINT64_MAXIMUM)
 			{
 				if (_AudioPlugin->IsParameterEnumeration(_AudioPluginParameterIndex))
 				{
@@ -98,7 +106,7 @@ namespace UI
 					above_text_bounding_box,
 					_Parent->_Parent->GetStyle()._Font,
 					text,
-					_Style._MediumTextScale
+					_TextScale
 				);
 			}
 		}
@@ -109,7 +117,7 @@ namespace UI
 			const AxisAlignedBoundingBox2D switch_bounding_box{ GetSwitchBoundingBox() };
 
 			//Cache the switch state.
-			const bool switch_state{ _AudioPlugin->GetParameterCurrentPlain(_AudioPluginParameterIndex) >= 0.5f };
+			const bool switch_state{ _AudioPlugin ? _AudioPlugin->GetParameterCurrentPlain(_AudioPluginParameterIndex) >= 0.5f : _Value };
 
 			//Render differently depending on if we have texture indices or not.
 			if (!_HasTextureIndices)
@@ -209,6 +217,11 @@ namespace UI
 					}
 				}
 
+				else
+				{
+					text = _Value ? "On" : "Off";
+				}
+
 				if (text)
 				{
 					RenderText
@@ -229,11 +242,19 @@ namespace UI
 	*/
 	void SwitchWidget::OnEndPress() NOEXCEPT
 	{
-		//Cache the switch state.
-		const bool switch_state{ _AudioPlugin->GetParameterCurrentPlain(_AudioPluginParameterIndex) >= 0.5f };
+		if (_OnValueChangedCallback)
+		{
+			_OnValueChangedCallback(_Parent->_Parent, !_Value);
+		}
 
-		//Set the parameter.
-		_AudioPlugin->SetParameterPlain(_AudioPluginParameterIndex, static_cast<float32>(!switch_state));
+		if (_AudioPlugin)
+		{
+			//Cache the switch state.
+			const bool switch_state{ _AudioPlugin->GetParameterCurrentPlain(_AudioPluginParameterIndex) >= 0.5f };
+
+			//Set the parameter.
+			_AudioPlugin->SetParameterPlain(_AudioPluginParameterIndex, static_cast<float32>(!switch_state));
+		}
 	}
 
 	/*

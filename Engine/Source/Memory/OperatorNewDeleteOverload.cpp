@@ -14,7 +14,7 @@ void *operator new(std::size_t size, const std::nothrow_t&) noexcept
 	return Memory::Allocate(size);
 }
 
-void operator delete(void *memory)
+void operator delete(void *memory) noexcept
 {
 	Memory::Free(memory);
 }

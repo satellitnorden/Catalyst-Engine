@@ -146,7 +146,7 @@ public:
 			std::ifstream file{ file_path };
 
 			//Read the JSON.
-			json << file;
+			file >> json;
 
 			//Close the file.
 			file.close();

@@ -66,7 +66,7 @@ public:
 			const int32 format_chunk_size{ 16 };
 			output_file.Write(&format_chunk_size, sizeof(int32));
 
-			const int16 audio_format{ audio_stream.GetFormat() == Audio::Format::FLOAT_32_BIT ? 3 : 1 };
+			const int16 audio_format{ static_cast<int16>(audio_stream.GetFormat() == Audio::Format::FLOAT_32_BIT ? 3 : 1) };
 			output_file.Write(&audio_format, sizeof(int16));
 
 			const int16 number_of_channels{ static_cast<int16>(audio_stream.GetNumberOfChannels()) };

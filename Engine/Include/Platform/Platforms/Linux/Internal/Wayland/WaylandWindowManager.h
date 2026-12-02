@@ -239,6 +239,7 @@ public:
 					return;
 				}
 			}
+			
 			else
 			{
 				wl_display_cancel_read(_WaylandContext._Display);

@@ -4,7 +4,7 @@
 #include <Core/Essential/CatalystEssential.h>
 
 //STD.
-#include <cstdio>
+#include <cstdio> // IWYU pragma: keep
 
 //Utility macros for printing to a buffer.
 #define SPRINTF(BUFFER, FORMAT, ...)													    	\

@@ -72,6 +72,14 @@ public:
 	}
 
 	/*
+	*	Returns if this compressor calibrator is calibrating.
+	*/
+	FORCE_INLINE NO_DISCARD bool IsCalibrating() const NOEXCEPT
+	{
+		return _IsCalibrating;
+	}
+
+	/*
 	*	Pre-updates calibration.
 	*/
 	FORCE_INLINE void PreUpdateCalibration

@@ -6,6 +6,9 @@
 //Math.
 #include <Math/General/Vector.h>
 
+//STD.
+#include <cmath>
+
 class CatalystColorMath
 {
 
@@ -25,7 +28,7 @@ public:
         const float32 s{ saturation / 100.0f };
         const float32 v{ value / 100.0f };
         const float32 C{ s * v };
-        const float32 X{ C * (1.0f - fabs(static_cast<float32>(fmod(hue / 60.0, 2)) - 1.0f)) };
+        const float32 X{ C * (1.0f - std::abs(static_cast<float32>(std::fmod(hue / 60.0f, 2)) - 1.0f)) };
         const float32 m{ v - C };
         
         float32 r;

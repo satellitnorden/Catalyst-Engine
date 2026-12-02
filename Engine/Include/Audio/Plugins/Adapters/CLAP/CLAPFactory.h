@@ -76,6 +76,13 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 				break;
 			}
 
+			case Audio::Plugin::SubCategory::COMPRESSOR:
+			{
+				FEATURES[1] = CLAP_PLUGIN_FEATURE_COMPRESSOR;
+
+				break;
+			}
+
 			case Audio::Plugin::SubCategory::DELAY:
 			{
 				FEATURES[1] = CLAP_PLUGIN_FEATURE_DELAY;
@@ -90,6 +97,13 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 				break;
 			}
 
+			case Audio::Plugin::SubCategory::GATE:
+			{
+				FEATURES[1] = CLAP_PLUGIN_FEATURE_GATE;
+
+				break;
+			}
+
 			case Audio::Plugin::SubCategory::SAMPLER:
 			{
 				FEATURES[1] = CLAP_PLUGIN_FEATURE_SAMPLER;
@@ -100,6 +114,13 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 			case Audio::Plugin::SubCategory::SYNTHESIZER:
 			{
 				FEATURES[1] = CLAP_PLUGIN_FEATURE_SYNTHESIZER;
+
+				break;
+			}
+
+			case Audio::Plugin::SubCategory::TREMOLO:
+			{
+				FEATURES[1] = CLAP_PLUGIN_FEATURE_TREMOLO;
 
 				break;
 			}
