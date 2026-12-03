@@ -18,7 +18,13 @@ public:
 
     //The context.
 #if defined(CATALYST_HAS_OPEN_GL)
-    GLXContext _Context;
+    GLXContext _Context{ nullptr };
+
+    //The visual info.
+    XVisualInfo *RESTRICT _VisualInfo{ nullptr };
+
+    //The colormap.
+    Colormap _Colormap{ None };
 #endif
 
 };
@@ -58,6 +64,54 @@ void X11WindowManager::FinalizeOpenGL(const Platform::WindowHandle window) NOEXC
         window_data->_X11WindowData._Window
     );
 #endif
+}
+
+/*
+*	Destroys the given window.
+*/
+void X11WindowManager::Destroy(const Platform::WindowHandle window) NOEXCEPT
+{
+	//Cache the window data.
+	WindowData *const RESTRICT window_data{ static_cast<WindowData *const RESTRICT>(window) };
+
+#if defined(CATALYST_HAS_OPEN_GL)
+    //Retrieve the OpenGL context.
+    X11OpenGLContext *const RESTRICT open_gl_context{ window_data->_X11WindowData._OpenGLContext.Get<X11OpenGLContext>() };
+
+    if (open_gl_context->_Context)
+    {
+        //Reset the current context.
+        glXMakeCurrent(_Context._Display, None, nullptr);
+
+        //Destroy the context.
+        glXDestroyContext(_Context._Display, open_gl_context->_Context);
+    }
+
+    if (open_gl_context->_VisualInfo)
+    {
+        XFree(open_gl_context->_VisualInfo);
+    }
+
+    if (open_gl_context->_Colormap != None)
+    {
+        XFreeColormap(_Context._Display, open_gl_context->_Colormap);
+    }
+#endif
+
+	//Destroy the window.
+    if (window_data->_X11WindowData._Window != None)
+    {
+	    XDestroyWindow(_Context._Display, window_data->_X11WindowData._Window);
+    }
+
+	//Flush the dispaly.
+	XFlush(_Context._Display);
+
+	//Remove it from the window data.
+	_WindowData.Erase<false>(window_data);
+
+    //Finally destroy the window data.
+	delete window_data;
 }
 
 /*
@@ -111,32 +165,29 @@ NO_DISCARD Window X11WindowManager::TryCreateOpenGLWindow
     }
 
     //Retrieve the visual info.
-    const XVisualInfo *const RESTRICT visual_info{ glXGetVisualFromFBConfig(_Context._Display, framebuffer_configurations[0]) };
+    open_gl_context->Get<X11OpenGLContext>()->_VisualInfo = glXGetVisualFromFBConfig(_Context._Display, framebuffer_configurations[0]);
 
-    if (!visual_info)
+    if (!open_gl_context->Get<X11OpenGLContext>()->_VisualInfo)
     {
         return None;
     }
 
     //Create the colormap.
-    const Colormap colormap
-    {
-        XCreateColormap
-        (
-            _Context._Display,
-            parent,
-            visual_info->visual,
-            AllocNone
-        )
-    };
+    open_gl_context->Get<X11OpenGLContext>()->_Colormap = XCreateColormap
+    (
+        _Context._Display,
+        parent,
+        open_gl_context->Get<X11OpenGLContext>()->_VisualInfo->visual,
+        AllocNone
+    );
 
-    if (colormap == None)
+    if (open_gl_context->Get<X11OpenGLContext>()->_Colormap == None)
     {
         return None;
     }
 
     //Configure the window attributes.
-    window_attributes.colormap = colormap;
+    window_attributes.colormap = open_gl_context->Get<X11OpenGLContext>()->_Colormap;
 
     //Create the window!
     const Window window
@@ -150,9 +201,9 @@ NO_DISCARD Window X11WindowManager::TryCreateOpenGLWindow
             parameters._Resolution._Width,
             parameters._Resolution._Height,
             0,
-            visual_info->depth,
+            open_gl_context->Get<X11OpenGLContext>()->_VisualInfo->depth,
             InputOutput,
-            visual_info->visual,
+            open_gl_context->Get<X11OpenGLContext>()->_VisualInfo->visual,
             CWBorderPixel | CWColormap | CWEventMask,
             &window_attributes
         )

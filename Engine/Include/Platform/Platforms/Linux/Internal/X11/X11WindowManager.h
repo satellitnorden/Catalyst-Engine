@@ -418,17 +418,7 @@ public:
     /*
 	*	Destroys the given window.
 	*/
-	void Destroy(const Platform::WindowHandle window) NOEXCEPT
-	{
-		//Cache the window data.
-		WindowData *const RESTRICT window_data{ static_cast<WindowData *const RESTRICT>(window) };
-
-		//Remove it from the window data.
-		_WindowData.Erase<false>(window_data);
-
-		//Finally destroy the window data.
-		delete window_data;
-	}
+	void Destroy(const Platform::WindowHandle window) NOEXCEPT;
 
 private:
 

@@ -632,6 +632,16 @@ NO_DISCARD bool CLAPPluginHost::ShowUI() NOEXCEPT
 		parameters._SupportOpenGL = false;
 
 		implementation->_ParentWindow = Platform::WindowManager::Create(parameters);
+
+		Platform::WindowManager::AddWindowClosedCallback
+		(
+			implementation->_ParentWindow,
+			[](void *const RESTRICT user_data)
+			{
+				static_cast<CLAPPluginHost *const RESTRICT>(user_data)->HideUI();
+			},
+			this
+		);
 	}
 
 	//Set the parent window.
