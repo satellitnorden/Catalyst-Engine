@@ -77,7 +77,6 @@ public:
 	*	Default destructor.
 	*/
 	FORCE_INLINE ~DynamicArray() NOEXCEPT
-	
 	{
 		Destroy();
 	}
@@ -376,21 +375,31 @@ public:
 	template <bool RESPECT_ORDER>
 	FORCE_INLINE void EraseAt(const uint64 index) NOEXCEPT
 	{
-		TYPE &object{ _Array[index] };
-
-		object.~TYPE();
+		ASSERT(index < _Size, "Index is out of bounds!");
 
 		if constexpr (RESPECT_ORDER)
 		{
 			for (uint64 i{ index }; i < _Size - 1; ++i)
 			{
-				_Array[i] = std::move(_Array[i + 1]);
+				_Array[i].~TYPE();
+
+				new (&_Array[i]) TYPE(std::move(_Array[i + 1]));
 			}
 		}
 
 		else
 		{
-			object = std::move(Back());
+			_Array[index].~TYPE();
+
+			if (index != LastIndex())
+			{
+				new (&_Array[index]) TYPE(std::move(Back()));
+			}
+		}
+
+		if (index < LastIndex())
+		{
+			Back().~TYPE();
 		}
 
 		--_Size;

@@ -43,4 +43,7 @@ public:
 	//Denotes whether or not the mouse has entered this window.
 	bool _MouseEntered{ false };
 
+	//Denotes whether or not the keyboard has entered this window.
+	bool _KeyboardEntered{ false };
+
 };

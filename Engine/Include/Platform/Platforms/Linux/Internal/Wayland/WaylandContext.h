@@ -7,9 +7,6 @@
 #include <Platform/Platforms/Linux/Internal/Wayland/WaylandCore.h>
 #include <Platform/Platforms/Linux/Internal/Windows/WindowData.h>
 
-//Third party.
-#include <linux/input-event-codes.h>
-
 //STD.
 #include <cstring>
 
@@ -41,6 +38,9 @@ public:
 
 	//The pointer.
 	wl_pointer *RESTRICT _Pointer{ nullptr };
+
+	//The keyboard.
+	wl_keyboard *RESTRICT _Keyboard{ nullptr };
 
 	//The ZXDG decoration manager.
 	zxdg_decoration_manager_v1 *RESTRICT _ZXDGDecorationManager{ nullptr };
@@ -301,7 +301,19 @@ private:
 			PointerListenerFrame,
 			PointerListenerAxisSource,
 			PointerListenerAxisStop,
-			PointerListenerAxisDiscrete
+			PointerListenerAxisDiscrete,
+			PointerListenerAxisValue120,
+			PointerListenerAxisRelativeDirection,
+			PointerListenerWarp
+		};
+		static constexpr wl_keyboard_listener KEYBOARD_LISTENER
+		{
+			KeyboardListenerKeymap,
+			KeyboardListenerEnter,
+			KeyboardListenerLeave,
+			KeyboardListenerKey,
+			KeyboardListenerModifiers,
+			KeyboardListenerRepeatInfo
 		};
 
 		//Cache the context.
@@ -335,6 +347,35 @@ private:
 				context->_Pointer = nullptr;
 			}
 		}
+
+		//Check if this seat has a keyboard capability.
+		if (TEST_BIT(capabilities, WL_SEAT_CAPABILITY_KEYBOARD))
+		{
+			//Create the keyboard.
+			if (!context->_Keyboard)
+			{
+				context->_Keyboard = wl_seat_get_keyboard(seat);
+
+				if (context->_Keyboard)
+				{
+					if (wl_keyboard_add_listener(context->_Keyboard, &KEYBOARD_LISTENER, context) < 0)
+					{
+						wl_keyboard_release(context->_Keyboard);
+						context->_Keyboard = nullptr;
+					}
+				}
+			}
+		}
+
+		else
+		{
+			//Destroy the keyboard.
+			if (context->_Keyboard)
+			{
+				wl_keyboard_release(context->_Keyboard);
+				context->_Keyboard = nullptr;
+			}
+		}
 	}
 
 	/*
@@ -349,6 +390,10 @@ private:
 	{
 
 	}
+
+	///////////////////////
+	// POINTER LISTENERS //
+	///////////////////////
 
 	/*
 	*	The pointer listener enter function.
@@ -368,7 +413,7 @@ private:
 
 		for (WindowData *const RESTRICT window_data : context->_WindowData)
 		{
-			if (window_data->_WaylandWindowData._Surface == surface)
+			if (window_data->_Parameters._Backend == Platform::WindowManager::Backend::WAYLAND && window_data->_WaylandWindowData._Surface == surface)
 			{
 				window_data->_WaylandWindowData._MouseEntered = true;
 			}
@@ -391,7 +436,7 @@ private:
 
 		for (WindowData *const RESTRICT window_data : context->_WindowData)
 		{
-			if (window_data->_WaylandWindowData._Surface == surface)
+			if (window_data->_Parameters._Backend == Platform::WindowManager::Backend::WAYLAND && window_data->_WaylandWindowData._Surface == surface)
 			{
 				window_data->_WaylandWindowData._MouseEntered = false;
 			}
@@ -563,7 +608,7 @@ private:
 		wl_fixed_t value
 	)
 	{
-
+		PRINT_TO_OUTPUT("'PointerListenerAxis' called!");
 	}
 
 	/*
@@ -618,5 +663,219 @@ private:
 	{
 
 	}
+
+	/*
+	*	The pointer listener axis value 120 function.
+	*/
+	static void PointerListenerAxisValue120
+	(
+		void *data,
+		wl_pointer *wl_pointer,
+		uint32_t axis,
+		int32_t value120
+	)
+	{
+
+	}
+
+	/*
+	*	The pointer listener axis relative direction function.
+	*/
+	static void PointerListenerAxisRelativeDirection
+	(
+		void *data,
+		wl_pointer *wl_pointer,
+		uint32_t axis,
+		uint32_t direction
+	)
+	{
+
+	}
+
+	/*
+	*	The pointer listener warp function.
+	*/
+	static void PointerListenerWarp
+	(
+		void *data,
+		struct wl_pointer *wl_pointer,
+		wl_fixed_t surface_x,
+		wl_fixed_t surface_y
+	)
+	{
+
+	}
+
+	////////////////////////
+	// KEYBOARD LISTENERS //
+	////////////////////////
+
+	/*
+	*	The keyboard listener keymap function.
+	*/
+	static void KeyboardListenerKeymap
+	(
+		void *data,
+		wl_keyboard *wl_keyboard,
+		uint32_t format,
+		int32_t fd,
+		uint32_t size
+	)
+	{
+		PRINT_TO_OUTPUT("'KeyboardListenerKeymap' called!");
+	}
+
+	/*
+	*	The keyboard listener enter function.
+	*/
+	static void KeyboardListenerEnter
+	(
+		void *data,
+		wl_keyboard *wl_keyboard,
+		uint32_t serial,
+		wl_surface *surface,
+		wl_array *keys
+	)
+	{
+		//Cache the context.
+		WaylandContext *const RESTRICT context{ static_cast<WaylandContext *const RESTRICT>(data) };
+
+		//Find the window with the surface.
+		for (WindowData *const RESTRICT window_data : context->_WindowData)
+		{
+			if (window_data->_Parameters._Backend == Platform::WindowManager::Backend::WAYLAND && window_data->_WaylandWindowData._Surface == surface)
+			{
+				window_data->_WaylandWindowData._KeyboardEntered = true;
+
+				//Send all down events.
+				if (keys)
+				{
+					for (size_t key_index{ 0 }; key_index < keys->size; ++key_index)
+					{
+						const KeyboardButton keyboard_button{ GetWaylandKeyboardButton(static_cast<uint32_t *const RESTRICT>(keys->data)[key_index]) };
+
+						if (keyboard_button == KeyboardButton::NumberOfKeyboardButtons)
+						{
+							continue;;
+						}
+
+						window_data->_Callbacks.CallKeyboardButtonDownCallbacks(keyboard_button);
+					}
+				}
+			}
+		}
+	}
+
+	/*
+	*	The keyboard listener leave function.
+	*/
+	static void KeyboardListenerLeave
+	(
+		void *data,
+		wl_keyboard *wl_keyboard,
+		uint32_t serial,
+		wl_surface *surface
+	)
+	{
+		//Cache the context.
+		WaylandContext *const RESTRICT context{ static_cast<WaylandContext *const RESTRICT>(data) };
+
+		//Find the window with the surface.
+		for (WindowData *const RESTRICT window_data : context->_WindowData)
+		{
+			if (window_data->_Parameters._Backend == Platform::WindowManager::Backend::WAYLAND && window_data->_WaylandWindowData._Surface == surface)
+			{
+				window_data->_WaylandWindowData._KeyboardEntered = false;
+			}
+		}
+	}
+
+	/*
+	*	The keyboard listener key function.
+	*/
+	static void KeyboardListenerKey
+	(
+		void *data,
+		wl_keyboard *wl_keyboard,
+		uint32_t serial,
+		uint32_t time,
+		uint32_t key,
+		uint32_t state
+	)
+	{
+		PRINT_TO_OUTPUT("'KeyboardListenerKey' called!");
+
+		//Cache the context.
+		WaylandContext *const RESTRICT context{ static_cast<WaylandContext *const RESTRICT>(data) };
+
+		//Find the window data that the mouse has entered - Presumably that should only be one.
+		WindowData *RESTRICT window_data{ nullptr };
+
+		for (WindowData *const RESTRICT _window_data : context->_WindowData)
+		{
+			if (_window_data->_Parameters._Backend == Platform::WindowManager::Backend::WAYLAND && _window_data->_WaylandWindowData._KeyboardEntered)
+			{
+				window_data = _window_data;
+
+				break;
+			}
+		}
+
+		if (!window_data)
+		{
+			return;
+		}
+
+		//Figure out the keyboard button.
+		const KeyboardButton keyboard_button{ GetWaylandKeyboardButton(key) };
+
+		if (keyboard_button == KeyboardButton::NumberOfKeyboardButtons)
+		{
+			return;
+		}
+
+		//Call the callbacks.
+		if (state == WL_KEYBOARD_KEY_STATE_PRESSED)
+		{
+			window_data->_Callbacks.CallKeyboardButtonDownCallbacks(keyboard_button);
+		}
+
+		else if (state == WL_KEYBOARD_KEY_STATE_RELEASED)
+		{
+			window_data->_Callbacks.CallKeyboardButtonUpCallbacks(keyboard_button);
+		}
+	}
+
+	/*
+	*	The keyboard listener modifiers function.
+	*/
+	static void KeyboardListenerModifiers
+	(
+		void *data,
+		wl_keyboard *wl_keyboard,
+		uint32_t serial,
+		uint32_t mods_depressed,
+		uint32_t mods_latched,
+		uint32_t mods_locked,
+		uint32_t group
+	)
+	{
+		PRINT_TO_OUTPUT("'KeyboardListenerModifiers' called!");
+	}
+
+	/*
+	*	The keyboard listener repeat info function.
+	*/
+	static void KeyboardListenerRepeatInfo
+	(
+		void *data,
+		wl_keyboard *wl_keyboard,
+		int32_t rate,
+		int32_t delay
+	)
+	{
+		PRINT_TO_OUTPUT("'KeyboardListenerRepeatInfo' called!");
+	}
+
 
 };

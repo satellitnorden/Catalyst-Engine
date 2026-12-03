@@ -14,6 +14,7 @@
 #include <Rendering/Abstraction/Vulkan/VulkanPlatform.h>
 
 //Systems.
+#include <Systems/LogSystem.h>
 #include <Systems/MemorySystem.h>
 
 //Vulkan.
@@ -903,6 +904,8 @@ RESTRICTED VulkanShaderModule *const RESTRICT VulkanInterface::CreateShaderModul
 */
 void VulkanInterface::RecreateSwapchain() NOEXCEPT
 {
+	LOG_INFORMATION("Recreating swapchain...");
+
 	//Wait for the device to become idle.
 	_VulkanLogicalDevice.WaitIdle();
 

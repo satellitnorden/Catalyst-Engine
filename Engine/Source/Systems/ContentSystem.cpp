@@ -355,6 +355,8 @@ void ContentSystem::LoadAssetCollection(const char *const RESTRICT file_path) NO
 {
 	PROFILING_SCOPE("ContentSystem::LoadAssetCollection");
 
+	LOG_INFORMATION("Loading '%s'...", file_path);
+
 	//Remember the start time.
 	TimePoint start_time;
 
