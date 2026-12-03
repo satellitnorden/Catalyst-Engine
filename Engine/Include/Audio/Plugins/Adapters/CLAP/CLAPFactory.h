@@ -97,6 +97,13 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 				break;
 			}
 
+			case Audio::Plugin::SubCategory::EQUALIZER:
+			{
+				FEATURES[1] = CLAP_PLUGIN_FEATURE_EQUALIZER;
+
+				break;
+			}
+
 			case Audio::Plugin::SubCategory::GATE:
 			{
 				FEATURES[1] = CLAP_PLUGIN_FEATURE_GATE;

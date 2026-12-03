@@ -83,7 +83,7 @@ namespace PathTracing
 				};
 
 				//Sample the normal map.
-				const Vector3<float32> normal_map{ material->SampleNormalMap(_TextureCoordinate) * 2.0f - 1.0f };
+				const Vector3<float32> normal_map{ Vector3<float32>::Normalize(material->SampleNormalMap(_TextureCoordinate) * 2.0f - 1.0f) };
 
 				//Fill in the shading normal.
 				_ShadingNormal = tangent_space_matrix * normal_map;

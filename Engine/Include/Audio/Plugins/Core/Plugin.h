@@ -57,6 +57,7 @@ namespace Audio
 			COMPRESSOR,
 			DELAY,
 			DISTORTION,
+			EQUALIZER,
 			GATE,
 			SAMPLER,
 			SYNTHESIZER,

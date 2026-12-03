@@ -276,7 +276,7 @@ namespace UI
 						text_below_bounding_box,
 						_Parent->_Parent->GetStyle()._Font,
 						text,
-						_Parent->_Parent->GetStyle()._MediumTextScale
+						_Parent->_Parent->GetStyle()._SmallTextScale
 					);
 				}
 			}

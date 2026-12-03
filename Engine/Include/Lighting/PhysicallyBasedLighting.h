@@ -108,12 +108,12 @@ namespace PhysicallyBasedLighting
 	static Vector3<float32> DisneyDiffuse(Vector3<float32> albedo, float roughness, float difference_angle, float radiance_angle, float outgoing_angle)
 	{
 		//Calculate some stuff.
-		float FD90 = 0.5f + 2.0f * roughness * std::pow(std::cos(difference_angle), 2.0f);
+		float FD90 = 0.5f + 2.0f * roughness * difference_angle * difference_angle;
 
 		//Set up terms.
 		Vector3<float32> term_1 = albedo / BaseMathConstants::PI;
-		float term_2 = 1.0f + (FD90 - 1.0f) * std::pow(1.0f - std::cos(radiance_angle), 5.0f);
-		float term_3 = 1.0f + (FD90 - 1.0f) * std::pow(1.0f - std::cos(outgoing_angle), 5.0f);
+		float term_2 = 1.0f + (FD90 - 1.0f) * std::pow(1.0f - radiance_angle, 5.0f);
+		float term_3 = 1.0f + (FD90 - 1.0f) * std::pow(1.0f - outgoing_angle, 5.0f);
 
 		return term_1 * term_2 * term_3;
 	}
