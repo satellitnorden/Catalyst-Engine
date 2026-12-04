@@ -724,7 +724,7 @@ void GenerateDefaultProjects(const ProjectSettings &project_settings)
 {
 	//Figure out the project name.
 	char project_name[256];
-	PRINT_BUFFER(project_name, "%s_Win64", project_settings._ProjectNameNoSpaces.c_str());
+	PRINT_BUFFER(project_name, "%s", project_settings._ProjectName.c_str());
 
 	//Set up the parameters.
 	GenerateProjectParameters parameters;

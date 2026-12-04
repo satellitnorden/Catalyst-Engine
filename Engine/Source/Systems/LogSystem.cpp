@@ -146,6 +146,12 @@ namespace LogSystemLogic
 */
 void LogSystem::Initialize() NOEXCEPT
 {
+	//Don't double-initialize.
+	if (_Initialized)
+	{
+		return;
+	}
+
 	//Create the log file.
 	std::ofstream log_file{ "Catalyst Engine Log.txt" };
 
@@ -189,6 +195,9 @@ void LogSystem::Initialize() NOEXCEPT
 		queued_lines._FlushTask._Arguments = nullptr;
 		queued_lines._FlushTask._ExecutableOnSameThread = false;
 	}
+
+	//The log system is now initialized!
+	_Initialized = true;
 }
 
 /*
@@ -203,6 +212,9 @@ void LogSystem::Log(const LogLevel log_level,
 {
 	//Lock the lock.
 	SCOPED_LOCK(LogSystemData::_Lock);
+
+	//Make sure the log system is initialized.
+	Initialize();
 
 	//Print the line.
 	va_list variadic_arguments;
@@ -249,6 +261,9 @@ void LogSystem::Flush() NOEXCEPT
 {
 	//Lock the lock.
 	SCOPED_LOCK(LogSystemData::_Lock);
+
+	//Make sure the log system is initialized.
+	Initialize();
 
 	//Flush the current buffer.
 	LogSystemLogic::FlushQueuedLines(LogSystemData::_CurrentBufferIndex);

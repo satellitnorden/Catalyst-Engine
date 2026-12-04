@@ -114,7 +114,7 @@ namespace UI
 		//Render the switch.
 		{
 			//Retrieve the bounding box.
-			const AxisAlignedBoundingBox2D switch_bounding_box{ GetSwitchBoundingBox() };
+			AxisAlignedBoundingBox2D switch_bounding_box{ GetSwitchBoundingBox() };
 
 			//Cache the switch state.
 			const bool switch_state{ _AudioPlugin ? _AudioPlugin->GetParameterCurrentPlain(_AudioPluginParameterIndex) >= 0.5f : _Value };
@@ -163,6 +163,20 @@ namespace UI
 
 			else
 			{
+				//Apply the radius fraction.
+				if (_RadiusFraction != 1.0f)
+				{
+					const Vector2<float32> modified_dimensions{ switch_bounding_box.Dimensions() / _RadiusFraction };
+					const Vector2<float32> difference{ modified_dimensions - switch_bounding_box.Dimensions() };
+					const Vector2<float32> half_difference{ difference * 0.5f };
+
+					switch_bounding_box._Minimum._X -= half_difference._X;
+					switch_bounding_box._Minimum._Y -= half_difference._Y;
+
+					switch_bounding_box._Maximum._X += half_difference._X;
+					switch_bounding_box._Maximum._Y += half_difference._Y;
+				}
+
 				//Render the box.
 				RenderSolidBox(context, switch_bounding_box, _TextureIndices[static_cast<uint32>(switch_state)]);
 			}

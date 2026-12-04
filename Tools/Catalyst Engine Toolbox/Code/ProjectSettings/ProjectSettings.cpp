@@ -1,6 +1,9 @@
 //Header file.
 #include <ProjectSettings/ProjectSettings.h>
 
+//Core.
+#include <Core/Utilities.h>
+
 //Third party.
 #include <ThirdParty/json.hpp>
 
@@ -89,8 +92,7 @@ void ProjectSettings::Read(const char *file_path)
 			audio_plugin._Locked = audio_plugin_entry["Locked"].get<bool>();
 			audio_plugin._Name = audio_plugin_entry["Name"].get<std::string>();
 
-			audio_plugin._NameNoSpaces = audio_plugin._Name;
-			audio_plugin._NameNoSpaces.erase(std::remove_if(audio_plugin._NameNoSpaces.begin(), audio_plugin._NameNoSpaces.end(), [](unsigned char x) { return std::isspace(x); }), audio_plugin._NameNoSpaces.end());
+			audio_plugin._NameNoSpaces = Utilities::RemoveDashes(Utilities::RemoveSpaces(audio_plugin._Name));
 
 			audio_plugin._ClassName = audio_plugin._NameNoSpaces + std::string("Plugin");
 
@@ -117,10 +119,8 @@ void ProjectSettings::Read(const char *file_path)
 	}
 
 	//Calculate the developer name with no spaces.
-	_DeveloperNameNoSpaces = _DeveloperName;
-	_DeveloperNameNoSpaces.erase(std::remove_if(_DeveloperNameNoSpaces.begin(), _DeveloperNameNoSpaces.end(), [](unsigned char x) { return std::isspace(x); }), _DeveloperNameNoSpaces.end());
+	_DeveloperNameNoSpaces = Utilities::RemoveDashes(Utilities::RemoveSpaces(_DeveloperName));
 
 	//Calculate the project name with no spaces.
-	_ProjectNameNoSpaces = _ProjectName;
-	_ProjectNameNoSpaces.erase(std::remove_if(_ProjectNameNoSpaces.begin(), _ProjectNameNoSpaces.end(), [](unsigned char x) { return std::isspace(x); }), _ProjectNameNoSpaces.end());
+	_ProjectNameNoSpaces = Utilities::RemoveDashes(Utilities::RemoveSpaces(_ProjectName));
 }

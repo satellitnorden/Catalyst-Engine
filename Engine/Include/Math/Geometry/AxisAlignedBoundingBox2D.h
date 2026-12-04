@@ -208,4 +208,13 @@ public:
 		}
 	}
 
+	/*
+	*	Offsets this bounding box.
+	*/
+	FORCE_INLINE void Offset(const Vector2<float32>& offset) NOEXCEPT
+	{
+		_Minimum += offset;
+		_Maximum += offset;
+	}
+
 };

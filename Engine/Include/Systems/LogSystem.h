@@ -59,4 +59,9 @@ public:
 	*/
 	void Flush() NOEXCEPT;
 
+private:
+
+	//Denotes if the log system is initialized.
+	bool _Initialized{ false };
+
 };

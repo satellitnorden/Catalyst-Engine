@@ -110,6 +110,16 @@ namespace UI
 		}
 
 		/*
+		*	Sets the radius fraction.
+		*/
+		FORCE_INLINE NO_DISCARD SwitchWidget *const RESTRICT SetRadiusFraction(const float32 value) NOEXCEPT
+		{
+			_RadiusFraction = value;
+
+			return this;
+		}
+
+		/*
 		*	Sets whether or not to render the text above.
 		*/
 		FORCE_INLINE NO_DISCARD SwitchWidget *const RESTRICT SetRenderTextAbove(const bool value) NOEXCEPT
@@ -155,6 +165,9 @@ namespace UI
 
 		//The texture indices.
 		StaticArray<uint32, 2> _TextureIndices;
+
+		//The radius fraction.
+		float32 _RadiusFraction{ 1.0f };
 
 		//Denotes whether or not to render the text above.
 		bool _RenderTextAbove{ true };

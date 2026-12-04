@@ -42,6 +42,16 @@ namespace Utilities
 	}
 
 	/*
+	*	Removes dashes.
+	*/
+	static std::string RemoveDashes(const std::string &string)
+	{
+		std::string copy{ string };
+		copy.erase(std::remove_if(copy.begin(), copy.end(), [](unsigned char x) { return x == '-'; }), copy.end());
+		return copy;
+	}
+
+	/*
 	*	Removes spaces.
 	*/
 	static std::string RemoveSpaces(const std::string &string)
