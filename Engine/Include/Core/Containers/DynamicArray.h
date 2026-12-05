@@ -543,7 +543,19 @@ public:
 		//Move over all objects from the old array to the new array.
 		if (new_array && _Array)
 		{
-			Memory::Copy(new_array, _Array, sizeof(TYPE) * _Size);
+			if constexpr (std::is_trivially_copyable_v<TYPE>)
+			{
+				Memory::Copy(new_array, _Array, sizeof(TYPE) * _Size);
+			}
+			
+			else
+			{
+				for (uint64 i{ 0 }; i < _Size; ++i)
+				{
+					new (&new_array[i]) TYPE(std::move(_Array[i]));
+					_Array[i].~TYPE();
+				}
+			}
 		}
 		
 		//Free the old array.
@@ -571,7 +583,19 @@ public:
 			if (_Array)
 			{
 				//Move over all objects from the old array to the new array.
-				Memory::Copy(new_array, _Array, sizeof(TYPE) * _Size);
+				if constexpr (std::is_trivially_copyable_v<TYPE>)
+				{
+					Memory::Copy(new_array, _Array, sizeof(TYPE) * _Size);
+				}
+
+				else
+				{
+					for (uint64 i{ 0 }; i < _Size; ++i)
+					{
+						new (&new_array[i]) TYPE(std::move(_Array[i]));
+						_Array[i].~TYPE();
+					}
+				}
 
 				//Free the old array.
 				Memory::Free(_Array);

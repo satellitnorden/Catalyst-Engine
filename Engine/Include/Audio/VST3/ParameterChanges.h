@@ -32,6 +32,18 @@ namespace VST3
 
 		}
 
+		/*
+		*	Copy  constructor.
+		*/
+		FORCE_INLINE ParamValueQueue(const ParamValueQueue &other) NOEXCEPT
+			:
+			_ReferenceCount(other._ReferenceCount.load()),
+			_Identifier(other._Identifier),
+			_Value(other._Value)
+		{
+
+		}
+
 		VST3_REFERENCE_COUNTING();
 
 		/*

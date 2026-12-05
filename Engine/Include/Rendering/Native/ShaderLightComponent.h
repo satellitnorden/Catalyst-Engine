@@ -69,6 +69,14 @@ public:
 	}
 
 	/*
+	*	Copy constructor.
+	*/
+	FORCE_INLINE ShaderLightComponent(const ShaderLightComponent &other) NOEXCEPT
+	{
+		Memory::Copy(this, &other, sizeof(ShaderLightComponent));
+	}
+
+	/*
 	*	Copy by LightComponent constructor.
 	*/
 	ShaderLightComponent(Entity *const RESTRICT entity) NOEXCEPT;

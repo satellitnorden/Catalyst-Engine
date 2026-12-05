@@ -428,6 +428,30 @@ namespace Audio
 			*/
 			Atomic<float32> _Current;
 
+			/*
+			*	Default constructor.
+			*/
+			FORCE_INLINE ParameterState() NOEXCEPT
+				:
+				_Identifier(static_cast<uint64>(0)),
+				_Default(0.0f),
+				_Current(0.0f)
+			{
+
+			}
+
+			/*
+			*	Copy constructor.
+			*/
+			FORCE_INLINE ParameterState(const ParameterState &other) NOEXCEPT
+				:
+				_Identifier(other._Identifier),
+				_Default(other._Default),
+				_Current(other._Current.Load())
+			{
+
+			}
+
 		};
 
 		//The parameter state.
