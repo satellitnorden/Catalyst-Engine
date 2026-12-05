@@ -13,7 +13,7 @@ class X11WindowData final
 public:
 
     //Constants.
-    constexpr static uint64 X11_OPEN_GL_CONTEXT_SIZE{ 8 };
+    constexpr static uint64 X11_OPEN_GL_CONTEXT_SIZE{ 32 };
 
     //The window.
     Window _Window;
