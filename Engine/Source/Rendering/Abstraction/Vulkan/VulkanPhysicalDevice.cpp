@@ -310,6 +310,8 @@ VkSurfaceFormatKHR VulkanPhysicalDevice::GetMostOptimalSurfaceFormat() const NOE
 */
 VkPresentModeKHR VulkanPhysicalDevice::GetMostOptimalPresentMode() const NOEXCEPT
 {
+	//FIFO works good enough. (:
+#if 0
 	//Query for present mode support.
 	uint32 number_of_available_present_modes{ 0 };
 	VULKAN_CALL(vkGetPhysicalDeviceSurfacePresentModesKHR(_VulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &number_of_available_present_modes, nullptr));
@@ -327,6 +329,7 @@ VkPresentModeKHR VulkanPhysicalDevice::GetMostOptimalPresentMode() const NOEXCEP
 			return available_present_mode;
 		}
 	}
+#endif
 
 	return VkPresentModeKHR::VK_PRESENT_MODE_FIFO_KHR;
 }
