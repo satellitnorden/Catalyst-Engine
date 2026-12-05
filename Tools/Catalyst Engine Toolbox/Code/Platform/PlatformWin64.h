@@ -16,6 +16,9 @@
 namespace Platform
 {
 
+    //The platform name.
+    constexpr const char *const NAME{ "Win64" };
+
     /*
     *   Adds the Vulkan 'shaderc' libraries.
     */

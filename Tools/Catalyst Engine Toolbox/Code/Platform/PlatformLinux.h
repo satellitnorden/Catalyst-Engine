@@ -7,6 +7,9 @@
 namespace Platform
 {
 
+    //The platform name.
+    constexpr const char *const NAME{ "Linux" };
+
     /*
     *   Adds the Vulkan 'shaderc' libraries.
     */

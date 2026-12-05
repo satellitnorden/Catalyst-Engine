@@ -1183,9 +1183,9 @@ void GenerateProjects::Clean(const ProjectSettings &project_settings)
 	std::error_code error_code;
 
 	//Remove all file in the generated directory.
-	if (std::filesystem::exists("Win64"))
+	if (std::filesystem::exists(Platform::NAME))
 	{
-		std::filesystem::remove_all("Win64", error_code); CHECK_ERROR_CODE()
+		std::filesystem::remove_all(Platform::NAME, error_code); CHECK_ERROR_CODE()
 	}
 
 	for (const ProjectSettings::AudioPlugin &audio_plugin : project_settings._AudioPlugins)
