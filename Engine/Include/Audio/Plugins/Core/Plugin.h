@@ -59,6 +59,7 @@ namespace Audio
 			DISTORTION,
 			EQUALIZER,
 			GATE,
+			PITCH_SHIFT,
 			SAMPLER,
 			SYNTHESIZER,
 			TREMOLO,

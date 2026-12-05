@@ -111,6 +111,13 @@ const clap_plugin_descriptor_t PLUGIN_DESCRIPTOR
 				break;
 			}
 
+			case Audio::Plugin::SubCategory::PITCH_SHIFT:
+			{
+				FEATURES[1] = CLAP_PLUGIN_FEATURE_PITCH_SHIFTER;
+
+				break;
+			}
+
 			case Audio::Plugin::SubCategory::SAMPLER:
 			{
 				FEATURES[1] = CLAP_PLUGIN_FEATURE_SAMPLER;
