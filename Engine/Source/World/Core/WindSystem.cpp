@@ -30,15 +30,15 @@ void WindSystem::Initialize() NOEXCEPT
 	}
 
 	//Create the render data tables.
-	_RenderDataTables.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	_RenderDataTables.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
-	for (RenderDataTableHandle& render_data_table : _RenderDataTables)
+	for (RenderDataTableHandle &render_data_table : _RenderDataTables)
 	{
 		RenderingSystem::Instance->CreateRenderDataTable(_RenderDataTableLayout, &render_data_table);
 	}
 
 	//Create the uniform buffers.
-	_UniformBuffers.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	_UniformBuffers.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (uint64 i{ 0 }; i < _UniformBuffers.Size(); ++i)
 	{

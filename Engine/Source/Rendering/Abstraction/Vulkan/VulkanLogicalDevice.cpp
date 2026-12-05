@@ -278,12 +278,12 @@ void VulkanLogicalDevice::FindQueueFamilyIndices() NOEXCEPT
 	vkGetPhysicalDeviceQueueFamilyProperties(VulkanInterface::Instance->GetPhysicalDevice().Get(), &queue_family_count, nullptr);
 
 	DynamicArray<VkQueueFamilyProperties> queue_family_properties;
-	queue_family_properties.Upsize<false>(queue_family_count);
+	queue_family_properties.Resize(queue_family_count);
 	vkGetPhysicalDeviceQueueFamilyProperties(VulkanInterface::Instance->GetPhysicalDevice().Get(), &queue_family_count, queue_family_properties.Data());
 
 	//Remember how many queues has been allocated from each family.
 	DynamicArray<uint32> number_of_allocated_queues;
-	number_of_allocated_queues.Upsize<false>(queue_family_count);
+	number_of_allocated_queues.Resize(queue_family_count);
 	Memory::Set(number_of_allocated_queues.Data(), 0, sizeof(uint32) * number_of_allocated_queues.Size());
 
 	{

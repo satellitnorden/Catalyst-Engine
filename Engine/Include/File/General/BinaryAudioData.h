@@ -64,7 +64,7 @@ public:
 		file.Read(&number_of_samples, sizeof(uint64));
 
 		//Read the samples.
-		_Samples.Upsize<false>(number_of_samples);
+		_Samples.Resize(number_of_samples);
 		file.Read(_Samples.Data(), sizeof(float32) * number_of_samples);
 
 		//Close the file.
@@ -94,7 +94,7 @@ public:
 
 		//Copy over the samples.
 		const uint64 old_size{ _Samples.Size() };
-		_Samples.Upsize<false>(_Samples.Size() + audio_file.samples[0].size());
+		_Samples.Resize(_Samples.Size() + audio_file.samples[0].size());
 		Memory::Copy(&_Samples[old_size], audio_file.samples[0].data(), sizeof(float32) * audio_file.samples[0].size());
 	}
 

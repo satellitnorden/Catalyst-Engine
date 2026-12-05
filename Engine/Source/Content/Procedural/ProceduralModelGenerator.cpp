@@ -41,7 +41,7 @@ void ProceduralModelGenerator::CalculateNormalsTangents(Output *const RESTRICT o
 
 	//Initialize a list of how many triangles each vertex is referenced by.
 	DynamicArray<uint32> vertex_references;
-	vertex_references.Upsize<false>(output->_Vertices.Size());
+	vertex_references.Resize(output->_Vertices.Size());
 	Memory::Set(vertex_references.Data(), 0, sizeof(uint32) * vertex_references.Size());
 
 	//Iterate over all triangles.

@@ -27,7 +27,7 @@ void UISystem::Initialize() NOEXCEPT
 		{
 			if (!UISystem::Instance->_RenderCommands.Empty())
 			{
-				data->Resize<false>(UISystem::Instance->_RenderCommands.Size() * sizeof(UI::RenderCommand));
+				data->Resize(UISystem::Instance->_RenderCommands.Size() * sizeof(UI::RenderCommand));
 				Memory::Copy(data->Data(), UISystem::Instance->_RenderCommands.Data(), UISystem::Instance->_RenderCommands.Size() * sizeof(UI::RenderCommand));
 			}
 			

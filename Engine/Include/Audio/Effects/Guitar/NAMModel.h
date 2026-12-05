@@ -57,12 +57,12 @@ public:
 		//Now that we know the input size, set up the parameters and parameter buffers..
 		if (_InputSize > 1)
 		{
-			_Parameters.Upsize<false>(_InputSize - 1);
+			_Parameters.Resize(_InputSize - 1);
 			Memory::Set(_Parameters.Data(), 0, _Parameters.Size() * sizeof(float32));
 
 			for (uint8 channel_index{ 0 }; channel_index < 2; ++channel_index)
 			{
-				_ParameterBuffers[channel_index].Upsize<true>(_InputSize - 1);
+				_ParameterBuffers[channel_index].Resize(_InputSize - 1);
 				_ParameterLowPassFilters[channel_index]._Frequency = 1.0f;
 				_ParameterLowPassFilters[channel_index]._Order = 1;
 			}
@@ -71,7 +71,7 @@ public:
 		//Set up the input pointers.
 		for (uint8 channel_index{ 0 }; channel_index < 2; ++channel_index)
 		{
-			_InputPointers[channel_index].Upsize<true>(_InputSize);
+			_InputPointers[channel_index].Resize(_InputSize);
 		}
 
 		//Set the gain compensation.
@@ -101,13 +101,13 @@ public:
 		DynamicArray<DynamicArray<float32>> inputs;
 		DynamicArray<DynamicArray<float32>> outputs;
 
-		inputs.Upsize<true>(2);
-		outputs.Upsize<true>(2);
+		inputs.Resize(2);
+		outputs.Resize(2);
 
 		for (uint8 channel_index{ 0 }; channel_index < 2; ++channel_index)
 		{
-			inputs.At(channel_index).Upsize<false>(NUMBER_OF_SAMPLES);
-			outputs.At(channel_index).Upsize<false>(NUMBER_OF_SAMPLES);
+			inputs.At(channel_index).Resize(NUMBER_OF_SAMPLES);
+			outputs.At(channel_index).Resize(NUMBER_OF_SAMPLES);
 
 			Memory::Set(inputs.At(channel_index).Data(), 0, NUMBER_OF_SAMPLES * sizeof(float32));
 			Memory::Set(outputs.At(channel_index).Data(), 0, NUMBER_OF_SAMPLES * sizeof(float32));

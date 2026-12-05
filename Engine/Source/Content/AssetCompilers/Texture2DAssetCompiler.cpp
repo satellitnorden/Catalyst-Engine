@@ -1032,7 +1032,7 @@ void Texture2DAssetCompiler::Compile(const CompileContext &compile_context) NOEX
 
 			if (parameters._Compression._Mode == TextureCompression::Mode::NONE)
 			{
-				output_data.Back().Upsize<false>(raw_texture_size);
+				output_data.Back().Resize(raw_texture_size);
 				Memory::Copy(output_data.Back().Data(), output_textures[mip_index].Data(), raw_texture_size);
 			}
 
@@ -1042,10 +1042,10 @@ void Texture2DAssetCompiler::Compile(const CompileContext &compile_context) NOEX
 				const uint64 compressed_texture_size{ raw_texture_size / compression_ratio };
 
 				DynamicArray<byte> input_data;
-				input_data.Upsize<false>(raw_texture_size);
+				input_data.Resize(raw_texture_size);
 				Memory::Copy(input_data.Data(), output_textures[mip_index].Data(), raw_texture_size);
 
-				output_data.Back().Upsize<false>(compressed_texture_size);
+				output_data.Back().Resize(compressed_texture_size);
 
 				parameters._Compression.Compress2D(input_data.Data(), output_textures[mip_index].GetWidth(), output_textures[mip_index].GetHeight(), output_data.Back().Data());
 			}
@@ -1189,7 +1189,7 @@ void Texture2DAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 		else
 		{
 			data.Emplace();
-			data.Back().Upsize<false>(mip_size);
+			data.Back().Resize(mip_size);
 			load_context._StreamArchive->Read(data.Back().Data(), mip_size, &stream_archive_position);
 		}
 	}
@@ -1201,7 +1201,7 @@ void Texture2DAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 		const uint64 mip_size{ (width >> mip_index) * (height >> mip_index) * sizeof(Vector4<byte>) / new_asset->_Compression.CompressionRatio() };
 
 		data.Emplace();
-		data.Back().Upsize<false>(mip_size);
+		data.Back().Resize(mip_size);
 		load_context._StreamArchive->Read(data.Back().Data(), mip_size, &stream_archive_position);
 	}
 #endif

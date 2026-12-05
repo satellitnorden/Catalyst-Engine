@@ -258,8 +258,8 @@ FORCE_INLINE void ReadBone(Bone *const RESTRICT bone, StreamArchive *const RESTR
 	uint64 number_of_children;
 	stream_archive->Read(&number_of_children, sizeof(uint64), stream_archive_position);
 
-	//Upsize accordingly.
-	bone->_Children.Upsize<true>(number_of_children);
+	//Resize accordingly.
+	bone->_Children.Resize(number_of_children);
 
 	//Read all children.
 	for (Bone & child : bone->_Children)
@@ -316,8 +316,8 @@ void AnimatedModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 	DynamicArray<DynamicArray<AnimatedVertex>> vertices;
 	DynamicArray<DynamicArray<uint32>> indices;
 
-	vertices.Upsize<true>(number_of_meshes);
-	indices.Upsize<true>(number_of_meshes);
+	vertices.Resize(number_of_meshes);
+	indices.Resize(number_of_meshes);
 
 	for (uint64 mesh_index{ 0 }; mesh_index < number_of_meshes; ++mesh_index)
 	{
@@ -326,7 +326,7 @@ void AnimatedModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 		load_context._StreamArchive->Read(&number_of_vertices, sizeof(uint64), &stream_archive_position);
 
 		//Read the vertices.
-		vertices[mesh_index].Upsize<false>(number_of_vertices);
+		vertices[mesh_index].Resize(number_of_vertices);
 		load_context._StreamArchive->Read(vertices[mesh_index].Data(), sizeof(AnimatedVertex) * number_of_vertices, &stream_archive_position);
 
 		//Read the number of indices.
@@ -334,7 +334,7 @@ void AnimatedModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 		load_context._StreamArchive->Read(&number_of_indices, sizeof(uint64), &stream_archive_position);
 
 		//Read the indices.
-		indices[mesh_index].Upsize<false>(number_of_indices);
+		indices[mesh_index].Resize(number_of_indices);
 		load_context._StreamArchive->Read(indices[mesh_index].Data(), sizeof(uint32) * number_of_indices, &stream_archive_position);
 	}
 

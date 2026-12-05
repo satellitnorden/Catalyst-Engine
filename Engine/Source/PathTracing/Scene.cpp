@@ -101,7 +101,7 @@ namespace PathTracing
 
 		//Set up the task data.
 		DynamicArray<TaskData> task_data;
-		task_data.Upsize<true>(resolution._Height);
+		task_data.Resize(resolution._Height);
 
 		//Render all samples!
 		for (uint32 sample_index{ 0 }; sample_index < number_of_samples; ++sample_index)

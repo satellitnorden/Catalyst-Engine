@@ -95,7 +95,7 @@ void BufferManager::RegisterUniformBuffer
 	new_registered_uniform_buffer._Data = data;
 	new_registered_uniform_buffer._DataSize = data_size;
 
-	new_registered_uniform_buffer._Buffers.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	new_registered_uniform_buffer._Buffers.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (BufferHandle &buffer : new_registered_uniform_buffer._Buffers)
 	{
@@ -128,7 +128,7 @@ void BufferManager::RegisterStorageBuffer
 	new_registered_storage_buffer._StorageBufferFunction = storage_buffer_function;
 	new_registered_storage_buffer._Arguments = arguments;
 
-	new_registered_storage_buffer._Buffers.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	new_registered_storage_buffer._Buffers.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (BufferHandle &buffer : new_registered_storage_buffer._Buffers)
 	{
@@ -141,7 +141,7 @@ void BufferManager::RegisterStorageBuffer
 		);
 	}
 
-	new_registered_storage_buffer._BufferCapacities.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	new_registered_storage_buffer._BufferCapacities.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (uint64 &buffer_capacity : new_registered_storage_buffer._BufferCapacities)
 	{

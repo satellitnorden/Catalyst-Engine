@@ -120,11 +120,11 @@ private:
 		_NumberOfCells = static_cast<uint32>(1.0f / _CellSize);
 
 		//Set up the cells.
-		_Cells.Upsize<true>(_NumberOfCells);
+		_Cells.Resize(_NumberOfCells);
 
 		for (uint32 X{ 0 }; X < _NumberOfCells; ++X)
 		{
-			_Cells[X].Upsize<false>(_NumberOfCells);
+			_Cells[X].Resize(_NumberOfCells);
 			Memory::Set(_Cells[X].Data(), 0, sizeof(Cell) * _NumberOfCells);
 		}
 	}

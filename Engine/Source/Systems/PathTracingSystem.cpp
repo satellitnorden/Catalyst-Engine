@@ -253,7 +253,7 @@ void PathTracingSystem::Start() NOEXCEPT
 	_TotalNumberOfPixels = _FinalTexture.GetWidth() * _FinalTexture.GetHeight();
 
 	//Set up the tasks.
-	_Tasks.Upsize<false>(TaskSystem::Instance->GetNumberOfTaskExecutors() - 4);
+	_Tasks.Resize(TaskSystem::Instance->GetNumberOfTaskExecutors() - 4);
 
 	for (Task &task : _Tasks)
 	{

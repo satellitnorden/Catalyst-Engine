@@ -381,14 +381,14 @@ void FontAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 
 	//Read the texture data.
 	DynamicArray<DynamicArray<byte>> texture_data;
-	texture_data.Upsize<true>(number_of_mipmap_levels);
+	texture_data.Resize(number_of_mipmap_levels);
 
 	for (uint8 i{ 0 }; i < number_of_mipmap_levels; ++i)
 	{
 		const uint32 mip_width{ texture_width >> i };
 		const uint32 mip_height{ texture_height >> i };
 
-		texture_data[i].Upsize<false>(mip_width * mip_height);
+		texture_data[i].Resize(mip_width * mip_height);
 
 		load_context._StreamArchive->Read(texture_data[i].Data(), mip_width * mip_height, &stream_archive_position);
 	}

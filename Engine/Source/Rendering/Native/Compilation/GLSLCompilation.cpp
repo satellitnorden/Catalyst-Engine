@@ -29,7 +29,7 @@ NO_DISCARD bool GLSLCompilation::Compile(const CompileParameters &parameters) NO
 			}
 		}
 
-		shader_source.Upsize<false>(required_shader_source_size);
+		shader_source.Resize(required_shader_source_size);
 	}
 
 	{
@@ -151,7 +151,7 @@ NO_DISCARD bool GLSLCompilation::Compile(const CompileParameters &parameters) NO
 	const uint64 compiled_file_size{ shaderc_result_get_length(result) };
 
 	//Copy the data.
-	parameters._OutputData->Upsize<false>(compiled_file_size);
+	parameters._OutputData->Resize(compiled_file_size);
 	Memory::Copy(parameters._OutputData->Data(), shaderc_result_get_bytes(result), compiled_file_size);
 
 	return true;

@@ -132,7 +132,7 @@ public:
 
 		const uint64 data_size{ GetDataSize() };
 
-		_Data._Internal.Upsize<false>(data_size);
+		_Data._Internal.Resize(data_size);
 		Memory::Copy(_Data._Internal.Data(), data, data_size);
 	}
 

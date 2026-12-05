@@ -42,7 +42,7 @@ public:
 	FORCE_INLINE void SetNumberOfOutputs(const uint64 number_of_outputs) NOEXCEPT
 	{
 		//Initialize the weights.
-		_Weights.Upsize<false>(number_of_outputs);
+		_Weights.Resize(number_of_outputs);
 
 		for (float32 &weight : _Weights)
 		{
@@ -50,7 +50,7 @@ public:
 		}
 
 		//Initialize the deltas.
-		_Deltas.Upsize<false>(number_of_outputs);
+		_Deltas.Resize(number_of_outputs);
 
 		for (float32 &delta : _Deltas)
 		{

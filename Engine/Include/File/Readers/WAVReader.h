@@ -146,7 +146,7 @@ public:
 
 			else if (Memory::Compare(chunk._Identifier, "data", 4))
 			{
-				data.Upsize<false>(chunk._DataSize);
+				data.Resize(chunk._DataSize);
 				file.Read(data.Data(), chunk._DataSize);
 
 				found_data_chunk = true;

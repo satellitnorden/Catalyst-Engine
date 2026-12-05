@@ -41,7 +41,7 @@ public:
 			_ImpulseResponseData._SampleRate = static_cast<float32>(audio_stream.GetSampleRate());
 
 			//Copy the samples.
-			_ImpulseResponseData._Samples.Upsize<false>(audio_stream.GetNumberOfSamples());
+			_ImpulseResponseData._Samples.Resize(audio_stream.GetNumberOfSamples());
 
 			for (uint32 sample_index{ 0 }; sample_index < audio_stream.GetNumberOfSamples(); ++sample_index)
 			{
@@ -165,7 +165,7 @@ private:
 		if (_ImpulseResponseData._SampleRate == _SampleRate)
 		{
 			impulse_response_data->_SampleRate = _ImpulseResponseData._SampleRate;
-			impulse_response_data->_Samples.Upsize<false>(_ImpulseResponseData._Samples.Size());
+			impulse_response_data->_Samples.Resize(_ImpulseResponseData._Samples.Size());
 			Memory::Copy(impulse_response_data->_Samples.Data(), _ImpulseResponseData._Samples.Data(), sizeof(float32) * _ImpulseResponseData._Samples.Size());
 		}
 
@@ -253,7 +253,7 @@ private:
 	FORCE_INLINE void Initialize(const ImpulseResponseData &impulse_response_data) NOEXCEPT
 	{
 		//Set up weights.
-		_Weights.Upsize<false>(impulse_response_data._Samples.Size());
+		_Weights.Resize(impulse_response_data._Samples.Size());
 
 		for (uint64 i{ 0 }, j{ impulse_response_data._Samples.Size() - 1 }; i < impulse_response_data._Samples.Size(); ++i, --j)
 		{
@@ -267,7 +267,7 @@ private:
 		for (DynamicArray<float32> &history : _History)
 		{
 			const uint64 required_history_size{ _RequiredHistory * REPEAT_SIZE };
-			history.Upsize<false>(required_history_size);
+			history.Resize(required_history_size);
 			Memory::Set(history.Data(), 0, sizeof(float32) * history.Size());
 		}
 

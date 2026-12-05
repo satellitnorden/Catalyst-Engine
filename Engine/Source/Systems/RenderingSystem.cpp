@@ -1538,14 +1538,14 @@ void RenderingSystem::PreInitializeGlobalRenderData() NOEXCEPT
 	//Get the number of frame buffers.
 	const uint8 number_of_framebuffers{ GetNumberOfFramebuffers() };
 
-	//Upsize the buffers.
-	_GlobalRenderData._RenderDataTables.Upsize<false>(number_of_framebuffers);
-	_GlobalRenderData._GlobalTextureAverageValueBuffers.Upsize<false>(number_of_framebuffers);
-	_GlobalRenderData._RemoveGlobalTextureUpdates.Upsize<true>(number_of_framebuffers);
-	_GlobalRenderData._AddGlobalTextureUpdates.Upsize<true>(number_of_framebuffers);
-	_GlobalRenderData._GlobalCommandPoolData.Upsize<true>(number_of_framebuffers);
+	//Resize the buffers.
+	_GlobalRenderData._RenderDataTables.Resize(number_of_framebuffers);
+	_GlobalRenderData._GlobalTextureAverageValueBuffers.Resize(number_of_framebuffers);
+	_GlobalRenderData._RemoveGlobalTextureUpdates.Resize(number_of_framebuffers);
+	_GlobalRenderData._AddGlobalTextureUpdates.Resize(number_of_framebuffers);
+	_GlobalRenderData._GlobalCommandPoolData.Resize(number_of_framebuffers);
 #if RENDERING_PERFORMANCE_QUERY
-	_GlobalRenderData._PerformanceData.Upsize<true>(number_of_framebuffers);
+	_GlobalRenderData._PerformanceData.Resize(number_of_framebuffers);
 #endif
 
 	for (uint8 i{ 0 }; i < number_of_framebuffers; ++i)
@@ -1616,7 +1616,7 @@ void RenderingSystem::InitializeDefaultTextures() NOEXCEPT
 	{
 		DynamicArray<DynamicArray<float32>> default_texture_cube_data;
 
-		default_texture_cube_data.Upsize<true>(1);
+		default_texture_cube_data.Resize(1);
 
 		default_texture_cube_data[0].Reserve(4 * 6);
 
@@ -1690,7 +1690,7 @@ void RenderingSystem::PostInitializeGlobalRenderData() NOEXCEPT
 	for (GlobalCommandPoolData &global_command_pool_data : _GlobalRenderData._GlobalCommandPoolData)
 	{
 		//Allocate enough thread data for all threads (main thread + task executor threads).
-		global_command_pool_data._ThreadData.Upsize<true>(1 + TaskSystem::Instance->GetNumberOfTaskExecutors());
+		global_command_pool_data._ThreadData.Resize(1 + TaskSystem::Instance->GetNumberOfTaskExecutors());
 
 		//Initialize all thread data.
 		for (GlobalCommandPoolData::ThreadData &thread_data : global_command_pool_data._ThreadData)

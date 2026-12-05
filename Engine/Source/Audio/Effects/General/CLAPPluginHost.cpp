@@ -806,11 +806,11 @@ void CLAPPluginHost::Process
 	}
 
 	//Set up the input buffer.
-	implementation->_InputBuffer.Resize<true>(number_of_channels);
+	implementation->_InputBuffer.Resize(number_of_channels);
 
 	for (uint8 channel_index{ 0 }; channel_index < number_of_channels; ++channel_index)
 	{
-		implementation->_InputBuffer[channel_index].Resize<false>(number_of_samples);
+		implementation->_InputBuffer[channel_index].Resize(number_of_samples);
 		Memory::Copy(implementation->_InputBuffer[channel_index].Data(), inputs.At(channel_index).Data(), sizeof(float32) * number_of_samples);
 	}
 

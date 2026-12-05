@@ -913,7 +913,7 @@ void RenderPipelineAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 			if (shader_data_size > 0)
 			{
 				DynamicArray<byte> shader_data;
-				shader_data.Upsize<false>(shader_data_size);
+				shader_data.Resize(shader_data_size);
 				stream_archive->Read(shader_data.Data(), shader_data_size, stream_archive_position);
 				RenderingSystem::Instance->CreateShader(ArrayProxy<byte>(shader_data), shader_stage, shader);
 			}
@@ -940,7 +940,7 @@ void RenderPipelineAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 
 			if (number_of_bindings > 0)
 			{
-				new_asset->_CommonData._Bindings.Upsize<false>(number_of_bindings);
+				new_asset->_CommonData._Bindings.Resize(number_of_bindings);
 				load_context._StreamArchive->Read(new_asset->_CommonData._Bindings.Data(), number_of_bindings * sizeof(RenderPipelineAsset::Binding), &stream_archive_position);
 			}
 		}
@@ -955,7 +955,7 @@ void RenderPipelineAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 
 			if (number_of_input_stream_subscriptions > 0)
 			{
-				new_asset->_CommonData._InputStreamSubscriptions.Upsize<false>(number_of_input_stream_subscriptions);
+				new_asset->_CommonData._InputStreamSubscriptions.Resize(number_of_input_stream_subscriptions);
 				load_context._StreamArchive->Read(new_asset->_CommonData._InputStreamSubscriptions.Data(), number_of_input_stream_subscriptions * sizeof(HashString), &stream_archive_position);
 			}
 		}
@@ -1039,7 +1039,7 @@ void RenderPipelineAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 
 			if (number_of_output_render_targets)
 			{
-				new_asset->_GraphicsData._OutputRenderTargets.Upsize<false>(number_of_output_render_targets);
+				new_asset->_GraphicsData._OutputRenderTargets.Resize(number_of_output_render_targets);
 				load_context._StreamArchive->Read(new_asset->_GraphicsData._OutputRenderTargets.Data(), number_of_output_render_targets * sizeof(HashString), &stream_archive_position);
 			}
 		}
@@ -1078,7 +1078,7 @@ void RenderPipelineAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 
 			if (number_of_miss_shaders > 0)
 			{
-				new_asset->_RayTracingData._RayMissShaders.Upsize<false>(number_of_miss_shaders);
+				new_asset->_RayTracingData._RayMissShaders.Resize(number_of_miss_shaders);
 
 				for (ShaderHandle &miss_shader : new_asset->_RayTracingData._RayMissShaders)
 				{
@@ -1094,7 +1094,7 @@ void RenderPipelineAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 
 			if (number_of_hit_groups > 0)
 			{
-				new_asset->_RayTracingData._HitGroups.Upsize<false>(number_of_hit_groups);
+				new_asset->_RayTracingData._HitGroups.Resize(number_of_hit_groups);
 
 				for (RenderPipelineAsset::RayTracingData::HitGroup &hit_group : new_asset->_RayTracingData._HitGroups)
 				{
@@ -1246,7 +1246,7 @@ void RenderPipelineAssetCompiler::ResolveInclude
 	const uint64 original_size{ lines->Size() };
 
 	//Make space for the new lines.
-	lines->Resize<true>(lines->Size() + include_lines.Size());
+	lines->Resize(lines->Size() + include_lines.Size());
 
 	//Move the original lines.
 	for (int64 original_line_index{ static_cast<int64>(original_size) - 1 }; original_line_index >= static_cast<int64>(current_line_index); --original_line_index)

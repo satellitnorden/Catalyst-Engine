@@ -32,7 +32,7 @@ void MaterialSystem::PostInitialize() NOEXCEPT
 	//Create all the global material uniform buffers.
 	const uint8 number_of_framebuffers{ RenderingSystem::Instance->GetNumberOfFramebuffers() };
 
-	_MaterialUniformBuffers.Upsize<false>(number_of_framebuffers);
+	_MaterialUniformBuffers.Resize(number_of_framebuffers);
 
 	for (BufferHandle &buffer : _MaterialUniformBuffers)
 	{

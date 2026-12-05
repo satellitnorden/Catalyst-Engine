@@ -276,12 +276,12 @@ void RtAudioAudioBackend::AudioCallback(void *output_buffer, void *input_buffer,
 	//Set up the inputs.
 	if (_NumberOfInputChannels > 0)
 	{
-		_Inputs.Resize<true>(_NumberOfInputChannels);
+		_Inputs.Resize(_NumberOfInputChannels);
 
 		for (uint8 channel_index{ 0 }; channel_index < _NumberOfInputChannels; ++channel_index)
 		{
 			DynamicArray<float32> &input_channel{ _Inputs[channel_index] };
-			input_channel.Resize<false>(number_of_samples);
+			input_channel.Resize(number_of_samples);
 			Audio::ConvertToFloat32(_Format, AdvancePointer(input_buffer, bytes_per_sample * number_of_samples * channel_index), input_channel.Data(), number_of_samples);
 		}
 	}
@@ -294,11 +294,11 @@ void RtAudioAudioBackend::AudioCallback(void *output_buffer, void *input_buffer,
 	//Set up the outputs.
 	if (_NumberOfOutputChannels > 0)
 	{
-		_Outputs.Resize<true>(_NumberOfOutputChannels);
+		_Outputs.Resize(_NumberOfOutputChannels);
 
 		for (DynamicArray<float32> &output_channel : _Outputs)
 		{
-			output_channel.Resize<false>(number_of_samples);
+			output_channel.Resize(number_of_samples);
 			Memory::Set(output_channel.Data(), 0, sizeof(float32) * number_of_samples);
 		}
 	}

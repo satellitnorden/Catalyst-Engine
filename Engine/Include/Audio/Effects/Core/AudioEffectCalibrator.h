@@ -88,7 +88,7 @@ public:
 				return;
 			}
 
-			test_signal.Upsize<false>(audio_file.samples[0].size());
+			test_signal.Resize(audio_file.samples[0].size());
 			Memory::Copy(test_signal.Data(), audio_file.samples[0].data(), sizeof(float32) * audio_file.samples[0].size());
 
 			sample_rate = static_cast<float32>(audio_file.getSampleRate());
@@ -96,13 +96,13 @@ public:
 
 		//Set up the input/output buffers.
 		DynamicArray<DynamicArray<float32>> inputs;
-		inputs.Upsize<true>(1);
-		inputs[0].Upsize<false>(test_signal.Size());
+		inputs.Resize(1);
+		inputs[0].Resize(test_signal.Size());
 		Memory::Copy(inputs[0].Data(), test_signal.Data(), sizeof(float32) * test_signal.Size());
 
 		DynamicArray<DynamicArray<float32>> outputs;
-		outputs.Upsize<true>(1);
-		outputs[0].Upsize<false>(test_signal.Size());
+		outputs.Resize(1);
+		outputs[0].Resize(test_signal.Size());
 
 		//Set the sample rate on the effect.
 		_Effect->SetSampleRate(sample_rate);

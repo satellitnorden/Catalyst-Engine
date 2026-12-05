@@ -123,7 +123,7 @@ void VulkanInstance::CreateInstanceCreateInfo(VkInstanceCreateInfo &createInstan
 	if (instance_layer_present_count > 0)
 	{
 		DynamicArray<VkLayerProperties> layer_properties;
-		layer_properties.Upsize<false>(instance_layer_present_count);
+		layer_properties.Resize(instance_layer_present_count);
 
 		vkEnumerateInstanceLayerProperties(&instance_layer_present_count, layer_properties.Data());
 

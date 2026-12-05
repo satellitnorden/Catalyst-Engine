@@ -982,13 +982,13 @@ void VST3PluginHost::Process
 	VST3PluginHostImplementation *const RESTRICT implementation{ Implementation() };
 
 	//Fill up the input/output buffer.
-	implementation->_InputBuffer.Resize<true>(number_of_channels);
-	implementation->_OutputBuffer.Resize<true>(number_of_channels);
+	implementation->_InputBuffer.Resize(number_of_channels);
+	implementation->_OutputBuffer.Resize(number_of_channels);
 
 	for (uint8 channel_index{ 0 }; channel_index < number_of_channels; ++channel_index)
 	{
-		implementation->_InputBuffer.At(channel_index).Resize<false>(number_of_samples);
-		implementation->_OutputBuffer.At(channel_index).Resize<false>(number_of_samples);
+		implementation->_InputBuffer.At(channel_index).Resize(number_of_samples);
+		implementation->_OutputBuffer.At(channel_index).Resize(number_of_samples);
 
 		Memory::Copy(implementation->_InputBuffer.At(channel_index).Data(), inputs.At(channel_index).Data(), number_of_samples * sizeof(float32));
 		Memory::Copy(implementation->_OutputBuffer.At(channel_index).Data(), outputs->At(channel_index).Data(), number_of_samples * sizeof(float32));

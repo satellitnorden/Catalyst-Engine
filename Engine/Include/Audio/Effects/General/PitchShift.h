@@ -77,7 +77,7 @@ public:
 		for (uint8 channel_index{ 0 }; channel_index < number_of_channels; ++channel_index)
 		{
 			DynamicArray<float32>& input_buffer{ _InputBuffers[channel_index] };
-			input_buffer.Resize<false>(number_of_samples);
+			input_buffer.Resize(number_of_samples);
 			Memory::Copy(input_buffer.Data(), inputs.At(channel_index).Data(), sizeof(float32) * number_of_samples);
 		}
 

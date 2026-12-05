@@ -32,7 +32,7 @@ public:
 		const uint64 buffer_size{ static_cast<uint64>(static_cast<float32>(_VoiceSamples) * playback_rate)  };
 
 		//Initialize the buffer.
-		_Buffer.Upsize<false>(buffer_size);
+		_Buffer.Resize(buffer_size);
 		Memory::Set(_Buffer.Data(), 0, sizeof(float32) * buffer_size);
 
 		//Initialize the current index.

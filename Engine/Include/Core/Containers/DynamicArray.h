@@ -535,11 +535,13 @@ public:
 	*/
 	FORCE_INLINE void Reserve(const uint64 new_capacity) NOEXCEPT
 	{
+		ASSERT(new_capacity >= _Size, "New capacity cannot be smaller than the current size!");
+
 		//Allocate the new array.
 		TYPE *const RESTRICT new_array{ new_capacity > 0 ? static_cast<TYPE *const RESTRICT>(Memory::Allocate(sizeof(TYPE) * new_capacity)) : nullptr };
 
 		//Move over all objects from the old array to the new array.
-		if (new_array && _Array && _Size > 0)
+		if (new_array && _Array)
 		{
 			Memory::Copy(new_array, _Array, sizeof(TYPE) * _Size);
 		}
@@ -557,9 +559,7 @@ public:
 
 	/*
 	*	Resizes this dynamic array.
-	*	Takes as a template argument whether or not to destruct/construct old/new objects after the resize.
 	*/
-	template <bool DESTRUCT_CONSTRUCT>
 	FORCE_INLINE void Resize(const uint64 new_size) NOEXCEPT
 	{
 		//Do we need to allocate more capacity?
@@ -582,59 +582,20 @@ public:
 			_Capacity = new_size;
 		}
 
-		if constexpr (DESTRUCT_CONSTRUCT)
+		//Default destruct the old objects.
+		for (uint64 i{ new_size }; i < _Size; ++i)
 		{
-			//Default destruct the old objects.
-			for (uint64 i{ new_size }; i < _Size; ++i)
-			{
-				_Array[i].~TYPE();
-			}
+			_Array[i].~TYPE();
+		}
 
-			//Default construct the new objects.
-			for (uint64 i{ _Size }; i < new_size; ++i)
-			{
-				new (&_Array[i]) TYPE();
-			}
+		//Default construct the new objects.
+		for (uint64 i{ _Size }; i < new_size; ++i)
+		{
+			new (&_Array[i]) TYPE();
 		}
 
 		//Set the size.
 		_Size = new_size;
-	}
-
-	/*
-	*	Upsizes this dynamic array.
-	*/
-	template <bool CONSTRUCT>
-	FORCE_INLINE void Upsize(const uint64 new_capacity) NOEXCEPT
-	{
-		//Allocate the new array.
-		TYPE *const RESTRICT new_array{ static_cast<TYPE *const RESTRICT>(Memory::Allocate(sizeof(TYPE) * new_capacity)) };
-
-		if (_Array)
-		{
-			//Move over all objects from the old array to the new array.
-			if (_Size > 0)
-			{
-				Memory::Copy(new_array, _Array, sizeof(TYPE) * (_Size > new_capacity ? new_capacity : _Size));
-			}
-
-			//Free the old array.
-			Memory::Free(_Array);
-		}
-
-		//Default construct the remaining objects.
-		if constexpr (CONSTRUCT)
-		{
-			for (uint64 i{ _Size }; i < new_capacity; ++i)
-			{
-				new (&new_array[i]) TYPE;
-			}
-		}
-
-		//Update the array and the capacity.
-		_Array = new_array;
-		_Capacity = new_capacity;
-		_Size = new_capacity;
 	}
 
 private:

@@ -98,8 +98,8 @@ public:
 	*/
 	FORCE_INLINE void Initialize(const uint64 size) NOEXCEPT
 	{
-		//Upsize the indices.
-		_Indices.Upsize<false>(size);
+		//Resize the indices.
+		_Indices.Resize(size);
 
 		//Fill in the indices.
 		for (uint64 i{ 0 }; i < size; ++i)

@@ -729,7 +729,7 @@ void ContentSystem::CreateAssetCollections(const char *const RESTRICT directory_
 
 		//Write the data
 		DynamicArray<byte> input_buffer;
-		input_buffer.Upsize<false>(file_size);
+		input_buffer.Resize(file_size);
 		input_file.Read(input_buffer.Data(), file_size);
 		file->Write(input_buffer.Data(), file_size);
 

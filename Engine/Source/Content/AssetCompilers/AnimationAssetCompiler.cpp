@@ -207,7 +207,7 @@ void AnimationAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 	load_context._StreamArchive->Read(&number_of_channels, sizeof(uint64), &stream_archive_position);
 
 	//Resize the channels.
-	new_asset->_Channels.Upsize<true>(number_of_channels);
+	new_asset->_Channels.Resize(number_of_channels);
 
 	//Read the channels.
 	for (AnimationChannel &channel : new_asset->_Channels)
@@ -220,7 +220,7 @@ void AnimationAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 		load_context._StreamArchive->Read(&number_of_keyframes, sizeof(uint64), &stream_archive_position);
 
 		//Resize the keyframes.
-		channel._Keyframes.Upsize<false>(number_of_keyframes);
+		channel._Keyframes.Resize(number_of_keyframes);
 
 		//Read the keyframes.
 		for (AnimationKeyframe &keyframe : channel._Keyframes)

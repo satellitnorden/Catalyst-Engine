@@ -13,7 +13,7 @@ void VulkanGraphicsPipeline::Initialize(const VulkanGraphicsPipelineCreationPara
 {
 	//Create the pipeline shader stage create infos for both shaders.
 	DynamicArray<VkPipelineShaderStageCreateInfo> pipelineShaderStageCreateInfos;
-	pipelineShaderStageCreateInfos.Upsize<false>(parameters._ShaderModules.Size());
+	pipelineShaderStageCreateInfos.Resize(parameters._ShaderModules.Size());
 
 	bool useTessellationStage{ false };
 

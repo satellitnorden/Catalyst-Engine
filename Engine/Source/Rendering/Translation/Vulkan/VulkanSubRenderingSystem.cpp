@@ -866,7 +866,7 @@ void VulkanSubRenderingSystem::PreInitialize() NOEXCEPT
 	//Set up the destruction queues.
 	{
 		PROFILING_SCOPE("Initialize Destruction Queue");
-		VulkanSubRenderingSystemData::_DestructionQueues.Upsize<true>(GetNumberOfFramebuffers());
+		VulkanSubRenderingSystemData::_DestructionQueues.Resize(GetNumberOfFramebuffers());
 	}
 }
 

@@ -156,8 +156,8 @@ namespace Audio
 		else
 		{
 			//Ensure the inputs/outputs have enough data.
-			_Inputs.Resize<true>(number_of_channels);
-			_Outputs.Resize<true>(number_of_channels);
+			_Inputs.Resize(number_of_channels);
+			_Outputs.Resize(number_of_channels);
 
 			for (uint8 channel_index{ 0 }; channel_index < number_of_channels; ++channel_index)
 			{

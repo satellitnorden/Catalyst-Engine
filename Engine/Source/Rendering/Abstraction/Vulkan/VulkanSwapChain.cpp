@@ -57,14 +57,14 @@ void VulkanSwapchain::Initialize() NOEXCEPT
 
 	{
 		PROFILING_SCOPE("vkGetSwapchainImagesKHR 2");
-		_SwapchainImages.Upsize<false>(_NumberOfSwapchainImages);
+		_SwapchainImages.Resize(_NumberOfSwapchainImages);
 		VULKAN_CALL(vkGetSwapchainImagesKHR(VulkanInterface::Instance->GetLogicalDevice().Get(), _VulkanSwapchain, &_NumberOfSwapchainImages, _SwapchainImages.Data()));
 	}
 
 	//Create the image views.
 	{
 		PROFILING_SCOPE("Create Image Views");
-		_SwapchainImageViews.Upsize<false>(_NumberOfSwapchainImages);
+		_SwapchainImageViews.Resize(_NumberOfSwapchainImages);
 
 		for (uint32 i = 0; i < _NumberOfSwapchainImages; ++i)
 		{

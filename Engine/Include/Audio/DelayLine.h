@@ -25,7 +25,7 @@ public:
 		const uint64 buffer_size{ static_cast<uint64>(_DelayTime * sample_rate) + 1 };
 
 		//Initialize the buffer.
-		_Buffer.Upsize<false>(buffer_size);
+		_Buffer.Resize(buffer_size);
 		Memory::Set(_Buffer.Data(), 0, sizeof(float32) * buffer_size);
 	}
 

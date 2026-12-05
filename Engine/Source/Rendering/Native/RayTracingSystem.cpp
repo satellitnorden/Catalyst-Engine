@@ -43,7 +43,7 @@ void RayTracingSystem::PostInitialize()
 	CreateRenderDataTableLayout();
 
 	//Create the render data tables.
-	_RenderDataTables.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	_RenderDataTables.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (RenderDataTableHandle &render_data_table : _RenderDataTables)
 	{
@@ -51,7 +51,7 @@ void RayTracingSystem::PostInitialize()
 	}
 
 	//Create the top level acceleration structures.
-	_TopLevelAccelerationStructures.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	_TopLevelAccelerationStructures.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (AccelerationStructureHandle &top_level_acceleration_structure : _TopLevelAccelerationStructures)
 	{

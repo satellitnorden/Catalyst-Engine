@@ -124,7 +124,7 @@ void VirtualRealitySystem::CreateRenderDataTableLayout() NOEXCEPT
 void VirtualRealitySystem::CreateRenderDataTables() NOEXCEPT
 {
 	//Create the render data tables.
-	_RenderDataTables.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	_RenderDataTables.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (RenderDataTableHandle &render_data_table : _RenderDataTables)
 	{
@@ -138,7 +138,7 @@ void VirtualRealitySystem::CreateRenderDataTables() NOEXCEPT
 void VirtualRealitySystem::CreateVirtualRealityUniformDataBuffers() NOEXCEPT
 {
 	//Create the virtual reality uniform data buffers.
-	_VirtualRealityUniformDataBuffers.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	_VirtualRealityUniformDataBuffers.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (BufferHandle &virtual_reality_uniform_data_buffer : _VirtualRealityUniformDataBuffers)
 	{

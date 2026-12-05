@@ -895,7 +895,7 @@ FORCE_INLINE static bool ReadNode(BinaryFile<BinaryFileMode::IN> *const RESTRICT
 
 				//Read the raw data.
 				DynamicArray<char> raw_data;
-				raw_data.Upsize<false>(raw_data_length);
+				raw_data.Resize(raw_data_length);
 
 				binary_file->Read(raw_data.Data(), raw_data_length);
 
@@ -978,7 +978,7 @@ FORCE_INLINE static bool ReadNode(BinaryFile<BinaryFileMode::IN> *const RESTRICT
 
 				//Read the values.
 				DynamicArray<float64> values;
-				values.Upsize<false>(array_length);
+				values.Resize(array_length);
 
 				if (encoding)
 				{
@@ -1198,7 +1198,7 @@ FORCE_INLINE static bool ReadNode(BinaryFile<BinaryFileMode::IN> *const RESTRICT
 
 				//Read the values.
 				DynamicArray<int32> values;
-				values.Upsize<false>(array_length);
+				values.Resize(array_length);
 
 				if (encoding)
 				{

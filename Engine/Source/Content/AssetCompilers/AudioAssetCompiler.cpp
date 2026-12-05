@@ -220,7 +220,7 @@ void AudioAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 
 	//Read the data.
 	DynamicArray<byte> data;
-	data.Upsize<false>(new_asset->_AudioStream.GetDataSize());
+	data.Resize(new_asset->_AudioStream.GetDataSize());
 	load_context._StreamArchive->Read(data.Data(), new_asset->_AudioStream.GetDataSize(), &stream_archive_position);
 	new_asset->_AudioStream.SetDataInternal(std::move(data));
 

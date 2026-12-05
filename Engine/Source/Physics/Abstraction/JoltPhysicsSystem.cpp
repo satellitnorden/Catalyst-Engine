@@ -997,7 +997,7 @@ void PhysicsSystem::SubBuildCollisionModel(const ModelFile &model_file, Collisio
 
 	//Just fill the data up with points, cook it on boot. (:
 	collision_model_data->_Type = CollisionModelData::Type::CONVEX; //Doesn't really matter.
-	collision_model_data->_Data.Upsize<false>(sizeof(JPH::Vec3) * points.size());
+	collision_model_data->_Data.Resize(sizeof(JPH::Vec3) * points.size());
 	Memory::Copy(collision_model_data->_Data.Data(), points.data(), sizeof(JPH::Vec3) * points.size());
 }
 #endif

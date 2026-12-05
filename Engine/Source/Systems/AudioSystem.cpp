@@ -924,12 +924,12 @@ void AudioSystem::ProcessMixBufferRequest(const Request &request) NOEXCEPT
 		AudioTrack &track{ _MixThreadAudioTracks[track_index] };
 
 		//Fill in the inputs.
-		track._Samples.Resize<true>(mix_buffer._Outputs.Size());
+		track._Samples.Resize(mix_buffer._Outputs.Size());
 
 		for (uint8 channel_index{ 0 }; channel_index < number_of_channels; ++channel_index)
 		{
 			//Make sure the buffer is big enough.
-			track._Samples[channel_index].Resize<false>(number_of_samples);
+			track._Samples[channel_index].Resize(number_of_samples);
 
 			//Start with zero.
 			Memory::Set(track._Samples[channel_index].Data(), 0, number_of_samples * sizeof(float32));
@@ -1112,11 +1112,11 @@ void AudioSystem::Process(const DynamicArray<DynamicArray<float32>> &inputs, Dyn
 	current_mix_buffer._Inputs = inputs;
 
 	//Ensure that the outputs have the correct size.
-	current_mix_buffer._Outputs.Resize<true>(outputs->Size());
+	current_mix_buffer._Outputs.Resize(outputs->Size());
 
 	for (uint64 i{ 0 }; i < current_mix_buffer._Outputs.Size(); ++i)
 	{
-		current_mix_buffer._Outputs[i].Resize<false>((*outputs)[i].Size());
+		current_mix_buffer._Outputs[i].Resize((*outputs)[i].Size());
 	}
 
 	//Reset the '_IsMixed' flag.

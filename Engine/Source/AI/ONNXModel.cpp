@@ -212,9 +212,9 @@ private:
 	*/
 	FORCE_INLINE void CommonConstruct(const uint32 input_size, const uint32 output_size) NOEXCEPT
 	{
-		//Upsize the input & output buffers.
-		_InputBuffer.Upsize<false>(input_size);
-		_OutputBuffer.Upsize<false>(output_size);
+		//Resize the input & output buffers.
+		_InputBuffer.Resize(input_size);
+		_OutputBuffer.Resize(output_size);
 
 		//Create the tensors.
 		{

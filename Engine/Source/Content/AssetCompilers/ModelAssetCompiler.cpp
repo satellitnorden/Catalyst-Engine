@@ -266,7 +266,7 @@ void ModelAssetCompiler::Compile(const CompileContext &compile_context) NOEXCEPT
 	ModelFile collision_model_file;
 
 	//Read all model files into memory.
-	model_files.Upsize<true>(parameters._LevelOfDetails.Size());
+	model_files.Resize(parameters._LevelOfDetails.Size());
 
 	for (uint64 i{ 0 }, size{ model_files.Size() }; i < size; ++i)
 	{
@@ -432,13 +432,13 @@ void ModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 	DynamicArray<DynamicArray<DynamicArray<Vertex>>> vertices;
 	DynamicArray<DynamicArray<DynamicArray<uint32>>> indices;
 
-	vertices.Upsize<true>(number_of_meshes);
-	indices.Upsize<true>(number_of_meshes);
+	vertices.Resize(number_of_meshes);
+	indices.Resize(number_of_meshes);
 
 	for (uint64 mesh_index{ 0 }; mesh_index < number_of_meshes; ++mesh_index)
 	{
-		vertices[mesh_index].Upsize<true>(number_of_level_of_details);
-		indices[mesh_index].Upsize<true>(number_of_level_of_details);
+		vertices[mesh_index].Resize(number_of_level_of_details);
+		indices[mesh_index].Resize(number_of_level_of_details);
 
 		for (uint64 j{ 0 }; j < number_of_level_of_details; ++j)
 		{
@@ -447,7 +447,7 @@ void ModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 			load_context._StreamArchive->Read(&number_of_vertices, sizeof(uint64), &stream_archive_position);
 
 			//Read the vertices.
-			vertices[mesh_index][j].Upsize<false>(number_of_vertices);
+			vertices[mesh_index][j].Resize(number_of_vertices);
 			load_context._StreamArchive->Read(vertices[mesh_index][j].Data(), sizeof(Vertex) * number_of_vertices, &stream_archive_position);
 
 			//Read the number of indices.
@@ -455,7 +455,7 @@ void ModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 			load_context._StreamArchive->Read(&number_of_indices, sizeof(uint64), &stream_archive_position);
 
 			//Read the indices.
-			indices[mesh_index][j].Upsize<false>(number_of_indices);
+			indices[mesh_index][j].Resize(number_of_indices);
 			load_context._StreamArchive->Read(indices[mesh_index][j].Data(), sizeof(uint32) * number_of_indices, &stream_archive_position);
 		}
 	}
@@ -480,7 +480,7 @@ void ModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 
 		if (collision_model_data_size > 0)
 		{
-			collision_model_data._Data.Upsize<false>(collision_model_data_size);
+			collision_model_data._Data.Resize(collision_model_data_size);
 			load_context._StreamArchive->Read(collision_model_data._Data.Data(), collision_model_data_size, &stream_archive_position);
 		}
 
@@ -496,11 +496,11 @@ void ModelAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 	}
 
 	//Create the meshes.
-	new_asset->_Meshes.Upsize<true>(number_of_meshes);
+	new_asset->_Meshes.Resize(number_of_meshes);
 
 	for (uint64 mesh_index{ 0 }; mesh_index < number_of_meshes; ++mesh_index)
 	{
-		new_asset->_Meshes[mesh_index]._MeshLevelOfDetails.Upsize<true>(number_of_level_of_details);
+		new_asset->_Meshes[mesh_index]._MeshLevelOfDetails.Resize(number_of_level_of_details);
 
 		for (uint64 level_of_detail_index{ 0 }; level_of_detail_index < number_of_level_of_details; ++level_of_detail_index)
 		{

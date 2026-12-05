@@ -312,7 +312,7 @@ void ParticleSystemComponent::PostInitialize() NOEXCEPT
 				return;
 			}
 
-			data->Resize<false>(sizeof(ParticlePackedInstance) * particle_system_component->_SharedData._PackedInstances.Size());
+			data->Resize(sizeof(ParticlePackedInstance) * particle_system_component->_SharedData._PackedInstances.Size());
 			Memory::Copy(data->Data(), particle_system_component->_SharedData._PackedInstances.Data(), sizeof(ParticlePackedInstance) * particle_system_component->_SharedData._PackedInstances.Size());
 		},
 		this
@@ -589,7 +589,7 @@ void ParticleSystemComponent::PostUpdate(const UpdatePhase update_phase) NOEXCEP
 	}
 
 	//Resize to fit the number of packed instances.
-	_SharedData._PackedInstances.Resize<false>(number_of_packed_instances);
+	_SharedData._PackedInstances.Resize(number_of_packed_instances);
 
 	//Copy over the packed instances.
 	uint32 instance_counter{ 0 };

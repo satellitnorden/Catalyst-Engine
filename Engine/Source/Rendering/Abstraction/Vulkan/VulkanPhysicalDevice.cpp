@@ -70,7 +70,7 @@ void VulkanPhysicalDevice::Initialize() NOEXCEPT
 
 	//Get all available physical devices.
 	DynamicArray<VkPhysicalDevice> availablePhysicalDevices;
-	availablePhysicalDevices.Upsize<false>(availablePhysicalDeviceCount);
+	availablePhysicalDevices.Resize(availablePhysicalDeviceCount);
 	VULKAN_CALL(vkEnumeratePhysicalDevices(VulkanInterface::Instance->GetInstance().Get(), &availablePhysicalDeviceCount, availablePhysicalDevices.Data()));
 
 	//Create and fill a list of suitable physical devices.
@@ -178,7 +178,7 @@ bool VulkanPhysicalDevice::HasProperSwapChainSupport(const VkPhysicalDevice &vul
 	VULKAN_CALL(vkGetPhysicalDeviceSurfaceFormatsKHR(vulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &formatsCount, nullptr));
 
 	DynamicArray<VkSurfaceFormatKHR> formats;
-	formats.Upsize<false>(formatsCount);
+	formats.Resize(formatsCount);
 
 	VULKAN_CALL(vkGetPhysicalDeviceSurfaceFormatsKHR(vulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &formatsCount, formats.Data()));
 
@@ -187,7 +187,7 @@ bool VulkanPhysicalDevice::HasProperSwapChainSupport(const VkPhysicalDevice &vul
 	VULKAN_CALL(vkGetPhysicalDeviceSurfacePresentModesKHR(vulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &presentModesCount, nullptr));
 
 	DynamicArray<VkPresentModeKHR> presentModes;
-	presentModes.Upsize<false>(presentModesCount);
+	presentModes.Resize(presentModesCount);
 
 	VULKAN_CALL(vkGetPhysicalDeviceSurfacePresentModesKHR(vulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &presentModesCount, presentModes.Data()));
 
@@ -205,7 +205,7 @@ bool VulkanPhysicalDevice::HasExtension(const VkPhysicalDevice &device, const ch
 	VULKAN_CALL(vkEnumerateDeviceExtensionProperties(device, nullptr, &number_of_available_extensions, nullptr));
 
 	DynamicArray<VkExtensionProperties> available_extensions;
-	available_extensions.Upsize<false>(number_of_available_extensions);
+	available_extensions.Resize(number_of_available_extensions);
 	VULKAN_CALL(vkEnumerateDeviceExtensionProperties(device, nullptr, &number_of_available_extensions, available_extensions.Data()));
 
 	//Go through all the available extensions and compare them.
@@ -234,7 +234,7 @@ VkPhysicalDevice VulkanPhysicalDevice::GetMostSuitableDevice(const DynamicArray<
 
 	//Calculate the score for all suitable physical devices.
 	DynamicArray<uint64> suitable_physical_device_scores;
-	suitable_physical_device_scores.Upsize<false>(suitable_physical_devices.Size());
+	suitable_physical_device_scores.Resize(suitable_physical_devices.Size());
 
 	for (uint64 i{ 0 }, size{ suitable_physical_devices.Size() }; i < size; ++i)
 	{
@@ -284,7 +284,7 @@ VkSurfaceFormatKHR VulkanPhysicalDevice::GetMostOptimalSurfaceFormat() const NOE
 	VULKAN_CALL(vkGetPhysicalDeviceSurfaceFormatsKHR(_VulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &availableFormatsCount, nullptr));
 
 	DynamicArray<VkSurfaceFormatKHR> availableFormats;
-	availableFormats.Upsize<false>(availableFormatsCount);
+	availableFormats.Resize(availableFormatsCount);
 
 	VULKAN_CALL(vkGetPhysicalDeviceSurfaceFormatsKHR(_VulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &availableFormatsCount, availableFormats.Data()));
 
@@ -317,7 +317,7 @@ VkPresentModeKHR VulkanPhysicalDevice::GetMostOptimalPresentMode() const NOEXCEP
 	VULKAN_CALL(vkGetPhysicalDeviceSurfacePresentModesKHR(_VulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &number_of_available_present_modes, nullptr));
 
 	DynamicArray<VkPresentModeKHR> available_present_modes;
-	available_present_modes.Upsize<false>(number_of_available_present_modes);
+	available_present_modes.Resize(number_of_available_present_modes);
 
 	VULKAN_CALL(vkGetPhysicalDeviceSurfacePresentModesKHR(_VulkanPhysicalDevice, VulkanInterface::Instance->GetSurface().Get(), &number_of_available_present_modes, available_present_modes.Data()));
 

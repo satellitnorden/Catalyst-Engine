@@ -721,8 +721,8 @@ protected:
 
 		//Set up the inputs buffer.
 		DynamicArray<DynamicArray<float32>> input_buffer;
-		input_buffer.Upsize<true>(1);
-		input_buffer[0].Upsize<false>(static_cast<uint64>(_SampleRate * NUMBER_OF_SECONDS));
+		input_buffer.Resize(1);
+		input_buffer[0].Resize(static_cast<uint64>(_SampleRate * NUMBER_OF_SECONDS));
 
 		for (float32 &sample : input_buffer[0])
 		{
@@ -731,8 +731,8 @@ protected:
 
 		//Set up the output buffer.
 		DynamicArray<DynamicArray<float32>> output_buffer;
-		output_buffer.Upsize<true>(1);
-		output_buffer[0].Upsize<false>(static_cast<uint64>(_SampleRate * NUMBER_OF_SECONDS));
+		output_buffer.Resize(1);
+		output_buffer[0].Resize(static_cast<uint64>(_SampleRate * NUMBER_OF_SECONDS));
 		Memory::Set(output_buffer[0].Data(), 0, sizeof(float32) * output_buffer[0].Size());
 
 		//Run the profiling passes!

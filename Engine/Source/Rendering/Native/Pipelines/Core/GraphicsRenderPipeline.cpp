@@ -42,7 +42,7 @@ void GraphicsRenderPipeline::Initialize(const GraphicsRenderPipelineInitializePa
 		);
 
 		//Create the render data tables.
-		_RenderDataTables.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+		_RenderDataTables.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 		for (uint64 i{ 0 }; i < _RenderDataTables.Size(); ++i)
 		{

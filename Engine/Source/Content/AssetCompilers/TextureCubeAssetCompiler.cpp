@@ -508,13 +508,13 @@ void TextureCubeAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 	//Read the data.
 	DynamicArray<DynamicArray<float32>> data;
 
-	data.Upsize<true>(mip_levels);
+	data.Resize(mip_levels);
 
 	for (uint8 i{ 0 }; i < mip_levels; ++i)
 	{
 		//Read the data.
 		const uint64 number_of_elements{ (resolution >> i) * (resolution >> i) * 4 * 6 };
-		data[i].Upsize<false>(number_of_elements);
+		data[i].Resize(number_of_elements);
 		load_context._StreamArchive->Read(data[i].Data(), number_of_elements * sizeof(float32), &stream_archive_position);
 	}
 

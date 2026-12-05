@@ -59,7 +59,7 @@ void CheckSubdivision(WaterInstanceData &instance_data, const Vector3<float32> &
 			const float32 patch_size_multiplier{ TerrainQuadTreeUtilities::PatchSizeMultiplier(*node) * 0.5f };
 
 			//Set up the new nodes.
-			node->_ChildNodes.Upsize<true>(4);
+			node->_ChildNodes.Resize(4);
 
 			for (uint64 current_node_index{ 0 }; current_node_index < 4; ++current_node_index)
 			{

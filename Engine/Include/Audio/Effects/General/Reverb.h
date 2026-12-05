@@ -53,8 +53,8 @@ public:
 	FORCE_INLINE Reverb() NOEXCEPT
 	{
 		//Set up the temporary buffer.
-		_TemporaryBuffer.Upsize<true>(1);
-		_TemporaryBuffer[0].Upsize<false>(1);
+		_TemporaryBuffer.Resize(1);
+		_TemporaryBuffer[0].Resize(1);
 
 		//Reset the state.
 		Memory::Set(_States.Data(), 0, sizeof(float32) * 16 * 2);

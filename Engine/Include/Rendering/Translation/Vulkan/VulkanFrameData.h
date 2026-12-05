@@ -18,7 +18,7 @@ public:
 	void Initialize(const uint32 number_of_frames) NOEXCEPT
 	{
 		//Create the image available semaphores.
-		_ImageAvailableSemaphores.Upsize<false>(number_of_frames);
+		_ImageAvailableSemaphores.Resize(number_of_frames);
 
 		for (VulkanSemaphore *RESTRICT &image_available_semaphore : _ImageAvailableSemaphores)
 		{
@@ -26,7 +26,7 @@ public:
 		}
 
 		//Create the render finished semaphores.
-		_RenderFinishedSemaphores.Upsize<false>(number_of_frames);
+		_RenderFinishedSemaphores.Resize(number_of_frames);
 
 		for (VulkanSemaphore *RESTRICT &render_finished_semaphore : _RenderFinishedSemaphores)
 		{
@@ -34,7 +34,7 @@ public:
 		}
 
 		//Create the fences.
-		_Fences.Upsize<false>(number_of_frames);
+		_Fences.Resize(number_of_frames);
 
 		for (VulkanFence *RESTRICT &fence : _Fences)
 		{

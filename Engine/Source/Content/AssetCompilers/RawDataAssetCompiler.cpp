@@ -123,7 +123,7 @@ void RawDataAssetCompiler::Compile(const CompileContext &compile_context) NOEXCE
 	{
 		Platform::BinaryInputFile file{ parameters._File.Data() };
 
-		data.Upsize<false>(file.Size());
+		data.Resize(file.Size());
 		file.Read(data.Data(), file.Size());
 
 		file.Close();
@@ -195,7 +195,7 @@ void RawDataAssetCompiler::Load(const LoadContext &load_context) NOEXCEPT
 	load_context._StreamArchive->Read(&data_size, sizeof(uint64), &stream_archive_position);
 
 	//Read the data.
-	new_asset->_Data.Upsize<false>(data_size);
+	new_asset->_Data.Resize(data_size);
 	load_context._StreamArchive->Read(new_asset->_Data.Data(), data_size, &stream_archive_position);
 
 #if !defined(CATALYST_CONFIGURATION_FINAL)

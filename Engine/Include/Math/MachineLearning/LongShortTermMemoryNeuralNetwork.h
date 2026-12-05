@@ -56,8 +56,8 @@ public:
 		_Momentum = parameters._Momentum;
 
 		//Set the initial cell states.
-		_PreviousCellStates.Upsize<false>(parameters._HiddenSize);
-		_CurrentCellStates.Upsize<false>(parameters._HiddenSize);
+		_PreviousCellStates.Resize(parameters._HiddenSize);
+		_CurrentCellStates.Resize(parameters._HiddenSize);
 		
 		for (uint32 i{ 0 }; i < parameters._HiddenSize; ++i)
 		{
@@ -65,8 +65,8 @@ public:
 		}
 
 		//Set the initial hidden states.
-		_PreviousHiddenStates.Upsize<false>(parameters._HiddenSize);
-		_CurrentHiddenStates.Upsize<false>(parameters._HiddenSize);
+		_PreviousHiddenStates.Resize(parameters._HiddenSize);
+		_CurrentHiddenStates.Resize(parameters._HiddenSize);
 
 		for (uint32 i{ 0 }; i < parameters._HiddenSize; ++i)
 		{
@@ -74,14 +74,14 @@ public:
 		}
 
 		//Initialize the input samples.
-		_InputSamples.Upsize<false>(parameters._NumberOfInputs);
+		_InputSamples.Resize(parameters._NumberOfInputs);
 
 		//Initialize the forget input weights.
-		_ForgetInputWeights.Upsize<true>(parameters._HiddenSize);
+		_ForgetInputWeights.Resize(parameters._HiddenSize);
 
 		for (DynamicArray<float32> &weights : _ForgetInputWeights)
 		{
-			weights.Upsize<false>(parameters._NumberOfInputs);
+			weights.Resize(parameters._NumberOfInputs);
 
 			for (float32 &value : weights)
 			{
@@ -90,11 +90,11 @@ public:
 		}
 
 		//Initialize the forget hidden weights.
-		_ForgetHiddenWeights.Upsize<true>(parameters._HiddenSize);
+		_ForgetHiddenWeights.Resize(parameters._HiddenSize);
 
 		for (DynamicArray<float32> &weights : _ForgetHiddenWeights)
 		{
-			weights.Upsize<false>(parameters._HiddenSize);
+			weights.Resize(parameters._HiddenSize);
 
 			for (float32 &value : weights)
 			{
@@ -103,11 +103,11 @@ public:
 		}
 
 		//Initialize the input input weights.
-		_InputInputWeights.Upsize<true>(parameters._HiddenSize);
+		_InputInputWeights.Resize(parameters._HiddenSize);
 
 		for (DynamicArray<float32> &weights : _InputInputWeights)
 		{
-			weights.Upsize<false>(parameters._NumberOfInputs);
+			weights.Resize(parameters._NumberOfInputs);
 
 			for (float32 &value : weights)
 			{
@@ -116,11 +116,11 @@ public:
 		}
 
 		//Initialize the input hidden weights.
-		_InputHiddenWeights.Upsize<true>(parameters._HiddenSize);
+		_InputHiddenWeights.Resize(parameters._HiddenSize);
 
 		for (DynamicArray<float32> &weights : _InputHiddenWeights)
 		{
-			weights.Upsize<false>(parameters._HiddenSize);
+			weights.Resize(parameters._HiddenSize);
 
 			for (float32 &value : weights)
 			{
@@ -129,11 +129,11 @@ public:
 		}
 
 		//Initialize the candidate input weights.
-		_CandidateInputWeights.Upsize<true>(parameters._HiddenSize);
+		_CandidateInputWeights.Resize(parameters._HiddenSize);
 
 		for (DynamicArray<float32> &weights : _CandidateInputWeights)
 		{
-			weights.Upsize<false>(parameters._NumberOfInputs);
+			weights.Resize(parameters._NumberOfInputs);
 
 			for (float32 &value : weights)
 			{
@@ -142,11 +142,11 @@ public:
 		}
 
 		//Initialize the candidate hidden weights.
-		_CandidateHiddenWeights.Upsize<true>(parameters._HiddenSize);
+		_CandidateHiddenWeights.Resize(parameters._HiddenSize);
 
 		for (DynamicArray<float32> &weights : _CandidateHiddenWeights)
 		{
-			weights.Upsize<false>(parameters._HiddenSize);
+			weights.Resize(parameters._HiddenSize);
 
 			for (float32 &value : weights)
 			{
@@ -155,11 +155,11 @@ public:
 		}
 
 		//Initialize the output input weights.
-		_OutputInputWeights.Upsize<true>(parameters._HiddenSize);
+		_OutputInputWeights.Resize(parameters._HiddenSize);
 
 		for (DynamicArray<float32> &weights : _OutputInputWeights)
 		{
-			weights.Upsize<false>(parameters._NumberOfInputs);
+			weights.Resize(parameters._NumberOfInputs);
 
 			for (float32 &value : weights)
 			{
@@ -168,11 +168,11 @@ public:
 		}
 
 		//Initialize the output hidden weights.
-		_OutputHiddenWeights.Upsize<true>(parameters._HiddenSize);
+		_OutputHiddenWeights.Resize(parameters._HiddenSize);
 
 		for (DynamicArray<float32> &weights : _OutputHiddenWeights)
 		{
-			weights.Upsize<false>(parameters._HiddenSize);
+			weights.Resize(parameters._HiddenSize);
 
 			for (float32 &value : weights)
 			{
@@ -182,11 +182,11 @@ public:
 
 #if LSTM_USE_FINAL_LAYER
 		//Initialize the final weights.
-		_FinalWeights.Upsize<true>(parameters._NumberOfOutputs);
+		_FinalWeights.Resize(parameters._NumberOfOutputs);
 
 		for (DynamicArray<float32> &weights : _FinalWeights)
 		{
-			weights.Upsize<false>(parameters._HiddenSize);
+			weights.Resize(parameters._HiddenSize);
 
 			for (float32 &value : weights)
 			{
@@ -196,11 +196,11 @@ public:
 #endif
 
 		//Initialize the values.
-		_ForgetValues.Upsize<false>(parameters._HiddenSize);
-		_InputValues.Upsize<false>(parameters._HiddenSize);
-		_CandidateValues.Upsize<false>(parameters._HiddenSize);
-		_OutputValues.Upsize<false>(parameters._HiddenSize);
-		_DeltaValues.Upsize<false>(parameters._HiddenSize);
+		_ForgetValues.Resize(parameters._HiddenSize);
+		_InputValues.Resize(parameters._HiddenSize);
+		_CandidateValues.Resize(parameters._HiddenSize);
+		_OutputValues.Resize(parameters._HiddenSize);
+		_DeltaValues.Resize(parameters._HiddenSize);
 
 		for (float32 &value : _DeltaValues)
 		{
@@ -209,8 +209,8 @@ public:
 
 #if LSTM_USE_FINAL_LAYER
 		//Initialize the final stuff.
-		_FinalOutputs.Upsize<false>(parameters._NumberOfOutputs);
-		_FinalGradients.Upsize<false>(parameters._NumberOfOutputs);
+		_FinalOutputs.Resize(parameters._NumberOfOutputs);
+		_FinalGradients.Resize(parameters._NumberOfOutputs);
 #endif
 	}
 

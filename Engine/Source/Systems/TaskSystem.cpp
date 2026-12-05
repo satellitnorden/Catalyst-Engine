@@ -69,7 +69,7 @@ void TaskSystem::Initialize() NOEXCEPT
 		_ExecuteTasks = true;
 
 		//Kick off all task executor threads.
-		_TaskExecutorThreads.Upsize<true>(_NumberOfTaskExecutors);
+		_TaskExecutorThreads.Resize(_NumberOfTaskExecutors);
 
 #if !defined(CATALYST_CONFIGURATION_FINAL)
 		//Keep track of the task executor number.

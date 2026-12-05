@@ -883,7 +883,7 @@ NO_DISCARD bool GPReader::Read(const char *const RESTRICT file_path, Tablature *
 	};
 
 	DynamicArray<LastBeat> last_beats;
-	last_beats.Upsize<false>(tablature->_Tracks.Size());
+	last_beats.Resize(tablature->_Tracks.Size());
 	Memory::Set(last_beats.Data(), 0, sizeof(LastBeat) * last_beats.Size());
 
 	//Alright, time to piece together all the data.

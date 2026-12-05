@@ -52,7 +52,7 @@ void ModelSystem::CreateRenderDataTableLayout() NOEXCEPT
 void ModelSystem::CreateRenderDataTables() NOEXCEPT
 {
 	//Create the compute render data tables.
-	_ModelDataRenderDataTables.Upsize<false>(RenderingSystem::Instance->GetNumberOfFramebuffers());
+	_ModelDataRenderDataTables.Resize(RenderingSystem::Instance->GetNumberOfFramebuffers());
 
 	for (RenderDataTableHandle &renderDataTable : _ModelDataRenderDataTables)
 	{

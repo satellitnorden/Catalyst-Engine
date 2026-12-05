@@ -107,7 +107,7 @@ void AnimatedModelComponent::PostInitialize() NOEXCEPT
 				return;
 			}
 
-			data->Resize<false>(sizeof(Matrix4x4) * final_bone_transforms->Size());
+			data->Resize(sizeof(Matrix4x4) * final_bone_transforms->Size());
 			Memory::Copy(data->Data(), final_bone_transforms->Data(), sizeof(Matrix4x4) * final_bone_transforms->Size());
 		},
 		&_FinalBoneTransforms
@@ -166,7 +166,7 @@ void AnimatedModelComponent::ParallelBatchUpdate(const UpdatePhase update_phase,
 		}
 
 		//Ensure the correct size of the final bone transforms.
-		instance_data._FinalBoneTransforms.Resize<false>(instance_data._Model->_Skeleton._TotalNumberOfBones);
+		instance_data._FinalBoneTransforms.Resize(instance_data._Model->_Skeleton._TotalNumberOfBones);
 
 		//If there is a current animation - Animate. Otherwise, just set to identity.
 		if (instance_data._CurrentAnimation && false)
@@ -218,7 +218,7 @@ void AnimatedModelComponent::PostUpdate(const UpdatePhase update_phase) NOEXCEPT
 	}
 
 	//Resize to fit the number of final bone transforms.
-	_FinalBoneTransforms.Resize<false>(number_of_final_bone_transforms);
+	_FinalBoneTransforms.Resize(number_of_final_bone_transforms);
 
 	//Add all final bone transforms!
 	uint32 start_bone_transform{ 0 };

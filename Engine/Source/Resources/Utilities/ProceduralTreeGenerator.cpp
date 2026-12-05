@@ -188,7 +188,7 @@ void ProceduralTreeGenerator::GenerateTree(const Parameters &parameters, Output 
 
 	//Do some cleanup - Remove any line segments that are intersecting with another.
 	DynamicArray<bool> delete_line_segment;
-	delete_line_segment.Upsize<false>(line_segments.Size());
+	delete_line_segment.Resize(line_segments.Size());
 	Memory::Set(delete_line_segment.Data(), 0, sizeof(bool) * delete_line_segment.Size());
 
 	for (int64 line_segment_index{ static_cast<int64>(line_segments.LastIndex()) }; line_segment_index >= 0; --line_segment_index)
