@@ -1,7 +1,10 @@
 #pragma once
 
 //STD.
-#include <new>
+#include <new> // IWYU pragma: keep
+
+//Define the size of a cache line.
+#define CACHE_LINE_SIZE (64)
 
 class Memory
 {
