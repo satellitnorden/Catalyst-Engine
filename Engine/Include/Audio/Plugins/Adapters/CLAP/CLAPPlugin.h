@@ -102,13 +102,13 @@ namespace CLAPPlugin
 		}
 
 		//Set up the inputs/outputs.
-		plugin_data->_Inputs.Resize<true>(number_of_channels);
-		plugin_data->_Outputs.Resize<true>(number_of_channels);
+		plugin_data->_Inputs.Resize(number_of_channels);
+		plugin_data->_Outputs.Resize(number_of_channels);
 
 		for (uint8 channel_index{ 0 }; channel_index < number_of_channels; ++channel_index)
 		{
-			plugin_data->_Inputs.At(channel_index).Resize<false>(number_of_samples);
-			plugin_data->_Outputs.At(channel_index).Resize<false>(number_of_samples);
+			plugin_data->_Inputs.At(channel_index).Resize(number_of_samples);
+			plugin_data->_Outputs.At(channel_index).Resize(number_of_samples);
 
 			Memory::Copy(plugin_data->_Inputs.At(channel_index).Data(), process->audio_inputs[0].data32[channel_index], number_of_samples * sizeof(float32));
 			Memory::Set(plugin_data->_Outputs.At(channel_index).Data(), 0, number_of_samples * sizeof(float32));
