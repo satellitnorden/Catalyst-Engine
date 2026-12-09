@@ -11,6 +11,19 @@ class WaylandWindowData final
 
 public:
 
+	/*
+	*	Axis data class definition.
+	*/
+	class AxisData final
+	{
+
+	public:
+
+		//The vertical scroll value.
+		int32 _VerticalScrollValue{ 0 };
+
+	};
+
 	//The surface.
 	wl_surface *RESTRICT _Surface{ nullptr };
 
@@ -45,5 +58,8 @@ public:
 
 	//Denotes whether or not the keyboard has entered this window.
 	bool _KeyboardEntered{ false };
+
+	//The axis data.
+	AxisData _AxisData;
 
 };

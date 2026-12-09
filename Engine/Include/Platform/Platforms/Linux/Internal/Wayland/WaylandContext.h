@@ -9,6 +9,7 @@
 
 //STD.
 #include <cstring>
+#include <wayland-client-protocol.h>
 
 /*
 *	Wayland context class definition.
@@ -608,7 +609,7 @@ private:
 		wl_fixed_t value
 	)
 	{
-		PRINT_TO_OUTPUT("'PointerListenerAxis' called!");
+		
 	}
 
 	/*
@@ -620,7 +621,39 @@ private:
 		wl_pointer *pointer
 	)
 	{
+		//Cache the context.
+		WaylandContext *const RESTRICT context{ static_cast<WaylandContext *const RESTRICT>(data) };
 
+		//Find the window data that the mouse has entered - Presumably that should only be one.
+		WindowData *RESTRICT window_data{ nullptr };
+
+		for (WindowData *const RESTRICT _window_data : context->_WindowData)
+		{
+			if (_window_data->_WaylandWindowData._MouseEntered)
+			{
+				window_data = _window_data;
+
+				break;
+			}
+		}
+
+		if (!window_data)
+		{
+			return;
+		}
+
+		//Commit the axis data.
+		if (BaseMath::Absolute(window_data->_WaylandWindowData._AxisData._VerticalScrollValue) >= 120)
+		{
+			//Calculate the number of steps.
+			const int8 number_of_steps{ static_cast<int8>(window_data->_WaylandWindowData._AxisData._VerticalScrollValue / 120) };
+
+			//Call the callback.
+			window_data->_Callbacks.CallMouseScrollWheelCallbacks(number_of_steps);
+
+			//Reset the axis data.
+			window_data->_WaylandWindowData._AxisData._VerticalScrollValue -= static_cast<int32>(number_of_steps) * 120;
+		}
 	}
 
 	/*
@@ -675,7 +708,32 @@ private:
 		int32_t value120
 	)
 	{
+		//Cache the context.
+		WaylandContext *const RESTRICT context{ static_cast<WaylandContext *const RESTRICT>(data) };
 
+		//Find the window data that the mouse has entered - Presumably that should only be one.
+		WindowData *RESTRICT window_data{ nullptr };
+
+		for (WindowData *const RESTRICT _window_data : context->_WindowData)
+		{
+			if (_window_data->_WaylandWindowData._MouseEntered)
+			{
+				window_data = _window_data;
+
+				break;
+			}
+		}
+
+		if (!window_data)
+		{
+			return;
+		}
+
+		if (axis == WL_POINTER_AXIS_VERTICAL_SCROLL)
+		{
+			//Add to the vertical scroll value.
+			window_data->_WaylandWindowData._AxisData._VerticalScrollValue -= value120;
+		}
 	}
 
 	/*
