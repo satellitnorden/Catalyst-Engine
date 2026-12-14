@@ -12,12 +12,6 @@
 */
 void UISystem::Initialize() NOEXCEPT
 {
-	//Set the reference resolution.
-	{
-		const Resolution resolution{ RenderingSystem::Instance->GetFullResolution() };
-		SetReferenceResolution(Vector2<float32>(static_cast<float32>(resolution._Width), static_cast<float32>(resolution._Height)));
-	}
-
 	//Register the storage buffer.
 	RenderingSystem::Instance->GetBufferManager()->RegisterStorageBuffer
 	(

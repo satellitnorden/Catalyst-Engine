@@ -157,26 +157,11 @@ void CatalystPlatform::DestroyPlayformWindow(void *const RESTRICT window) NOEXCE
 */
 void CatalystPlatform::GetDefaultResolution(uint32 *const RESTRICT width, uint32 *const RESTRICT height) NOEXCEPT
 {
-	//Retrieve the desktop window.
-	const HWND desktop_window{ GetDesktopWindow() };
+	const int32 _width{ GetSystemMetrics(SM_CXSCREEN) };
+	const int32 _height{ GetSystemMetrics(SM_CYSCREEN) };
 
-	if (!desktop_window)
-	{
-		ASSERT(false, "Panik!");
-
-		*width = 1'920;
-		*height = 1'080;
-
-		return;
-	}
-
-	//Get the window rectangle.
-	RECT window_rectangle;
-	GetWindowRect(desktop_window, &window_rectangle);
-
-	//Set the width/height.
-	*width = window_rectangle.right;
-	*height = window_rectangle.bottom;
+	*width = _width > 0 ? static_cast<uint32>(_width) : 1'920;
+	*height = _height > 0 ? static_cast<uint32>(_height) : 1'080;
 }
 
 /*
