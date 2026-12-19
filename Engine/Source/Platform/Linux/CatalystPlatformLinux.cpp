@@ -93,8 +93,8 @@ void CatalystPlatform::DestroyPlayformWindow(void *const RESTRICT window) NOEXCE
 */
 void CatalystPlatform::GetDefaultResolution(uint32 *const RESTRICT width, uint32 *const RESTRICT height) NOEXCEPT
 {
-	*width = 1'920;
-	*height = 1'080;
+	*width = 3'840;
+	*height = 2'160;
 }
 
 /*
@@ -102,7 +102,7 @@ void CatalystPlatform::GetDefaultResolution(uint32 *const RESTRICT width, uint32
 */
 float32 CatalystPlatform::GetDefaultRefreshRate() NOEXCEPT
 {
-	return 60.0f;
+	return 240.0f;
 }
 
 /*
