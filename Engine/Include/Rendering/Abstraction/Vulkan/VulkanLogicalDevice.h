@@ -24,16 +24,6 @@ public:
 		*/
 		MAIN,
 
-		/*
-		*	This is the "async compute" queue, where compute shaders can happen in the background.
-		*/
-		ASYNC_COMPUTE,
-
-		/*
-		*	This is the "async transfer" queue, where transferring resources to/from the GPU can happen in the background.
-		*/
-		ASYNC_TRANSFER,
-
 		NUMBER_OF_QUEUE_TYPES
 	};
 

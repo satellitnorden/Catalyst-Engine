@@ -15,6 +15,7 @@
 
 //System.
 #include <Systems/CatalystEngineSystem.h>
+#include <Systems/LogSystem.h>
 
 #if VULKAN_DEBUGGING
 //Define the validation layers.
@@ -78,6 +79,24 @@ void VulkanInstance::Release() NOEXCEPT
 }
 
 /*
+*	Queries API version.
+*/
+NO_DISCARD uint32_t VulkanInstance::QueryAPIVersion() const NOEXCEPT
+{
+	//Define constants.
+	constexpr uint32_t WANTED_VERSION{ VK_API_VERSION_1_3 };
+
+	//Retrieve the supported verison.
+	uint32_t supported_version{ VK_API_VERSION_1_0 };
+	VULKAN_CALL(vkEnumerateInstanceVersion(&supported_version));
+
+	LOG_INFORMATION("Vulkan instance supported version: %u.%u.%u", VK_API_VERSION_MAJOR(supported_version), VK_API_VERSION_MINOR(supported_version), VK_API_VERSION_PATCH(supported_version));
+
+	//Return the API version!
+	return BaseMath::Minimum<uint32_t>(supported_version, WANTED_VERSION);
+}
+
+/*
 *	Creates the application info.
 */
 void VulkanInstance::CreateApplicationInfo(VkApplicationInfo &applicationInfo) const NOEXCEPT
@@ -88,14 +107,7 @@ void VulkanInstance::CreateApplicationInfo(VkApplicationInfo &applicationInfo) c
 	applicationInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
 	applicationInfo.pEngineName = CATALYST_ENGINE_NAME;
 	applicationInfo.engineVersion = VK_MAKE_VERSION(CATALYST_ENGINE_MAJOR_VERSION, CATALYST_ENGINE_MINOR_VERSION, CATALYST_ENGINE_PATCH_VERSION);
-
-#if defined(CATALYST_PLATFORM_ANDROID)
-	applicationInfo.apiVersion = VK_API_VERSION_1_0;
-#endif
-
-#if defined(CATALYST_PLATFORM_WINDOWS) || defined(CATALYST_PLATFORM_LINUX)
-	applicationInfo.apiVersion = VK_API_VERSION_1_4;
-#endif
+	applicationInfo.apiVersion = QueryAPIVersion();
 }
 
 /*

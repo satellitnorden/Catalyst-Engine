@@ -119,22 +119,6 @@ public:
 	}
 
 	/*
-	*	Returns the "async compute" queue.
-	*/
-	RESTRICTED VulkanQueue *const RESTRICT GetAsyncComputeQueue() NOEXCEPT
-	{
-		return _VulkanLogicalDevice.GetQueue(VulkanLogicalDevice::QueueType::ASYNC_COMPUTE);
-	}
-
-	/*
-	*	Returns the "async transfer" queue.
-	*/
-	RESTRICTED VulkanQueue *const RESTRICT GetAsyncTransferQueue() NOEXCEPT
-	{
-		return _VulkanLogicalDevice.GetQueue(VulkanLogicalDevice::QueueType::ASYNC_TRANSFER);
-	}
-
-	/*
 	*	Returns the descriptor pool.
 	*/
 	const VulkanDescriptorPool& GetDescriptorPool() const NOEXCEPT
@@ -192,17 +176,7 @@ public:
 	*	Creates and returns a command pool from the "main" queue.
 	*/
 	RESTRICTED VulkanCommandPool *const RESTRICT CreateMainCommandPool(const VkCommandPoolCreateFlags flags) NOEXCEPT;
-
-	/*
-	*	Creates and returns a command pool from the "async compute" queue.
-	*/
-	RESTRICTED VulkanCommandPool *const RESTRICT CreateAsyncComputeCommandPool(const VkCommandPoolCreateFlags flags) NOEXCEPT;
-
-	/*
-	*	Creates and returns a command pool from the "async transfer" queue.
-	*/
-	RESTRICTED VulkanCommandPool* const RESTRICT CreateAsyncTransferCommandPool(const VkCommandPoolCreateFlags flags) NOEXCEPT;
-
+	
 	/*
 	*	Creates and returns a cube map texture.
 	*/

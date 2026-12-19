@@ -105,8 +105,6 @@ void VulkanInterface::Release() NOEXCEPT
 {
 	//Wait for all queues to finish.
 	_VulkanLogicalDevice.GetQueue(VulkanLogicalDevice::QueueType::MAIN)->WaitIdle();
-	_VulkanLogicalDevice.GetQueue(VulkanLogicalDevice::QueueType::ASYNC_COMPUTE)->WaitIdle();
-	_VulkanLogicalDevice.GetQueue(VulkanLogicalDevice::QueueType::ASYNC_TRANSFER)->WaitIdle();
 
 	//Tell the platform to terminate
 	VulkanPlatform::Terminate();
@@ -439,40 +437,6 @@ RESTRICTED VulkanCommandPool *const RESTRICT VulkanInterface::CreateMainCommandP
 {
 	VulkanCommandPool *const RESTRICT new_commad_pool{ new (MemorySystem::Instance->TypeAllocate<VulkanCommandPool>()) VulkanCommandPool() };
 	new_commad_pool->Initialize(flags, _VulkanLogicalDevice.GetQueueFamilyIndex(VulkanLogicalDevice::QueueType::MAIN));
-
-	{
-		SCOPED_LOCK(_VulkanCommandPoolsLock);
-
-		_VulkanCommandPools.Emplace(new_commad_pool);
-	}
-
-	return new_commad_pool;
-}
-
-/*
-*	Creates and returns a command pool from the "async compute" queue.
-*/
-RESTRICTED VulkanCommandPool *const RESTRICT VulkanInterface::CreateAsyncComputeCommandPool(const VkCommandPoolCreateFlags flags) NOEXCEPT
-{
-	VulkanCommandPool *const RESTRICT new_commad_pool{ new (MemorySystem::Instance->TypeAllocate<VulkanCommandPool>()) VulkanCommandPool() };
-	new_commad_pool->Initialize(flags, _VulkanLogicalDevice.GetQueueFamilyIndex(VulkanLogicalDevice::QueueType::ASYNC_COMPUTE));
-
-	{
-		SCOPED_LOCK(_VulkanCommandPoolsLock);
-
-		_VulkanCommandPools.Emplace(new_commad_pool);
-	}
-
-	return new_commad_pool;
-}
-
-/*
-*	Creates and returns a command pool from the "async transfer" queue.
-*/
-RESTRICTED VulkanCommandPool *const RESTRICT VulkanInterface::CreateAsyncTransferCommandPool(const VkCommandPoolCreateFlags flags) NOEXCEPT
-{
-	VulkanCommandPool* const RESTRICT new_commad_pool{ new (MemorySystem::Instance->TypeAllocate<VulkanCommandPool>()) VulkanCommandPool() };
-	new_commad_pool->Initialize(flags, _VulkanLogicalDevice.GetQueueFamilyIndex(VulkanLogicalDevice::QueueType::ASYNC_TRANSFER));
 
 	{
 		SCOPED_LOCK(_VulkanCommandPoolsLock);

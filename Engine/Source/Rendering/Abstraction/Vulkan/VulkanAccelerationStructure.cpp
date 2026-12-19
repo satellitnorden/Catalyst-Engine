@@ -107,7 +107,7 @@ void VulkanAccelerationStructure::Initialize
 ) NOEXCEPT
 {
 	//Statics.
-	static thread_local VulkanCommandPool *const RESTRICT COMMAND_POOL{ VulkanInterface::Instance->CreateAsyncComputeCommandPool(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT) };
+	static thread_local VulkanCommandPool *const RESTRICT COMMAND_POOL{ VulkanInterface::Instance->CreateMainCommandPool(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT) };
 
 	//Set the type.
 	_Type = type;
@@ -251,7 +251,7 @@ void VulkanAccelerationStructure::Initialize
 		//Submit the command buffer to the transfer queue.
 		VulkanFence fence;
 		fence.Initialize(0);
-		VulkanInterface::Instance->GetAsyncComputeQueue()->Submit(*_command_buffer, 0, nullptr, 0, 0, nullptr, fence.Get());
+		VulkanInterface::Instance->GetMainQueue()->Submit(*_command_buffer, 0, nullptr, 0, 0, nullptr, fence.Get());
 
 		//Wait for the command to finish.
 		fence.WaitFor();

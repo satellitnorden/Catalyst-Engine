@@ -932,8 +932,6 @@ void VulkanSubRenderingSystem::Terminate() NOEXCEPT
 {
 	//First of all, wait for all queues to finish their tasks.
 	VulkanInterface::Instance->GetMainQueue()->WaitIdle();
-	VulkanInterface::Instance->GetAsyncComputeQueue()->WaitIdle();
-	VulkanInterface::Instance->GetAsyncTransferQueue()->WaitIdle();
 
 #if !defined(CATALYST_CONFIGURATION_FINAL)
 	//Shut down ImGui.
@@ -2017,8 +2015,6 @@ void VulkanSubRenderingSystem::TakeImmediateScreenshot(const char *const RESTRIC
 {
 	//First of all, wait for all queues to finish their tasks.
 	VulkanInterface::Instance->GetMainQueue()->WaitIdle();
-	VulkanInterface::Instance->GetAsyncComputeQueue()->WaitIdle();
-	VulkanInterface::Instance->GetAsyncTransferQueue()->WaitIdle();
 
 	//Cache the Vulkan render target.
 	VulkanRenderTarget *const RESTRICT vulkan_render_target{ static_cast<VulkanRenderTarget *const RESTRICT>(RenderingSystem::Instance->GetSharedRenderTargetManager()->GetSharedRenderTarget(SharedRenderTarget::SCENE)) };

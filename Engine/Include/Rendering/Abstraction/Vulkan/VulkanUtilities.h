@@ -23,7 +23,7 @@ public:
 	static void BuildAccelerationStructure(const VkAccelerationStructureTypeNV type, const uint32 instanceCount, const ArrayProxy<VkGeometryNV> &geometry, const VkBuffer instanceData, const VkAccelerationStructureNV accelerationStructure, const VkBuffer scratchBuffer) NOEXCEPT
 	{
 		//Create the command pool.
-		static thread_local VulkanCommandPool *const RESTRICT command_pool{ VulkanInterface::Instance->CreateAsyncComputeCommandPool(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT) };
+		static thread_local VulkanCommandPool *const RESTRICT command_pool{ VulkanInterface::Instance->CreateMainCommandPool(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT) };
 
 		//Create a command buffer.
 		VulkanCommandBuffer command_buffer;
@@ -59,7 +59,7 @@ public:
 		//Submit the command buffer to the transfer queue.
 		VulkanFence fence;
 		fence.Initialize(0);
-		VulkanInterface::Instance->GetAsyncComputeQueue()->Submit(command_buffer, 0, nullptr, 0, 0, nullptr, fence.Get());
+		VulkanInterface::Instance->GetMainQueue()->Submit(command_buffer, 0, nullptr, 0, 0, nullptr, fence.Get());
 
 		//Wait for the command to finish.
 		fence.WaitFor();

@@ -33,6 +33,11 @@ private:
 	VkInstance _VulkanInstance;
 
 	/*
+	*	Queries API version.
+	*/
+	NO_DISCARD uint32_t QueryAPIVersion() const NOEXCEPT;
+
+	/*
 	*	Creates the application info.
 	*/
 	void CreateApplicationInfo(VkApplicationInfo &applicationInfo) const NOEXCEPT;

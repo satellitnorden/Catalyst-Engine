@@ -106,10 +106,8 @@ void VulkanLogicalDevice::Release() NOEXCEPT
 void VulkanLogicalDevice::CreateDeviceQueueCreateInfos(DynamicArray<VkDeviceQueueCreateInfo> &deviceQueueCreateInfos) const NOEXCEPT
 {
 	//Define constants.
-	constexpr static StaticArray<float32, 3> QUEUE_PRIORITIES
+	constexpr static StaticArray<float32, 1> QUEUE_PRIORITIES
 	{
-		1.0f,
-		1.0f,
 		1.0f
 	};
 
@@ -117,8 +115,6 @@ void VulkanLogicalDevice::CreateDeviceQueueCreateInfos(DynamicArray<VkDeviceQueu
 	Map<uint32, uint8> queue_family_indices;
 
 	++queue_family_indices[GetQueueFamilyIndex(VulkanLogicalDevice::QueueType::MAIN)];
-	++queue_family_indices[GetQueueFamilyIndex(VulkanLogicalDevice::QueueType::ASYNC_COMPUTE)];
-	++queue_family_indices[GetQueueFamilyIndex(VulkanLogicalDevice::QueueType::ASYNC_TRANSFER)];
 
 	for (const Pair<uint32, uint8> &unique_queue_family_index : queue_family_indices)
 	{
@@ -359,94 +355,6 @@ void VulkanLogicalDevice::FindQueueFamilyIndices() NOEXCEPT
 
 		++queue_family_counter;
 	}
-
-	/*
-	*	Secondly, find the queue family index for the "async compute" queue.
-	*/
-	queue_family_counter = 0;
-
-	for (VkQueueFamilyProperties &queue_family_property : queue_family_properties)
-	{
-		if (queue_family_property.queueCount >= 1
-			&& number_of_allocated_queues[queue_family_counter] < queue_family_property.queueCount
-			&& queue_family_property.queueFlags & VkQueueFlagBits::VK_QUEUE_COMPUTE_BIT)
-		{
-			_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_COMPUTE)] = queue_family_counter;
-			_QueueIndices[UNDERLYING(QueueType::ASYNC_COMPUTE)] = number_of_allocated_queues[queue_family_counter];
-			_QueueFamilyProperties[UNDERLYING(QueueType::ASYNC_COMPUTE)] = queue_family_property;
-
-			++number_of_allocated_queues[queue_family_counter];
-
-			break;
-		}
-
-		++queue_family_counter;
-	}
-
-	//If a queue family index couldn't be found for the async compute queue, hijack the main queue instead.
-	if (_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_COMPUTE)] == UINT32_MAXIMUM)
-	{
-		_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_COMPUTE)] = _QueueFamilyIndices[UNDERLYING(QueueType::MAIN)];
-		_QueueIndices[UNDERLYING(QueueType::ASYNC_COMPUTE)] = _QueueIndices[UNDERLYING(QueueType::MAIN)];
-		_QueueFamilyProperties[UNDERLYING(QueueType::ASYNC_COMPUTE)] = _QueueFamilyProperties[UNDERLYING(QueueType::MAIN)];
-	}
-
-	/*
-	*	Thirdly, find the queue family index for the "async transfer" queue.
-	*	Try to prefer queues that ONLY support transfer first.
-	*/
-	queue_family_counter = 0;
-
-	for (VkQueueFamilyProperties &queue_family_property : queue_family_properties)
-	{
-		if (queue_family_property.queueCount >= 1
-			&& number_of_allocated_queues[queue_family_counter] < queue_family_property.queueCount
-			&& queue_family_property.queueFlags & VkQueueFlagBits::VK_QUEUE_TRANSFER_BIT
-			&& !(queue_family_property.queueFlags & VkQueueFlagBits::VK_QUEUE_GRAPHICS_BIT)
-			&& !(queue_family_property.queueFlags & VkQueueFlagBits::VK_QUEUE_COMPUTE_BIT))
-		{
-			_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] = queue_family_counter;
-			_QueueIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] = number_of_allocated_queues[queue_family_counter];
-			_QueueFamilyProperties[UNDERLYING(QueueType::ASYNC_TRANSFER)] = queue_family_property;
-
-			++number_of_allocated_queues[queue_family_counter];
-
-			break;
-		}
-
-		++queue_family_counter;
-	}
-
-	if (_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] == UINT32_MAXIMUM)
-	{
-		queue_family_counter = 0;
-
-		for (VkQueueFamilyProperties& queue_family_property : queue_family_properties)
-		{
-			if (queue_family_property.queueCount >= 1
-				&& number_of_allocated_queues[queue_family_counter] < queue_family_property.queueCount
-				&& queue_family_property.queueFlags & VkQueueFlagBits::VK_QUEUE_TRANSFER_BIT)
-			{
-				_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] = queue_family_counter;
-				_QueueIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] = number_of_allocated_queues[queue_family_counter];
-				_QueueFamilyProperties[UNDERLYING(QueueType::ASYNC_TRANSFER)] = queue_family_property;
-
-				++number_of_allocated_queues[queue_family_counter];
-
-				break;
-			}
-
-			++queue_family_counter;
-		}
-	}
-
-	//If a queue family index couldn't be found for the "async transfer" queue, hijack the main queue instead.
-	if (_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] == UINT32_MAXIMUM)
-	{
-		_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] = _QueueFamilyIndices[UNDERLYING(QueueType::MAIN)];
-		_QueueIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] = _QueueIndices[UNDERLYING(QueueType::MAIN)];
-		_QueueFamilyProperties[UNDERLYING(QueueType::ASYNC_TRANSFER)] = _QueueFamilyProperties[UNDERLYING(QueueType::MAIN)];
-	}
 }
 
 /*
@@ -457,32 +365,6 @@ void VulkanLogicalDevice::RetrieveQueues() NOEXCEPT
 	//Retrieve the "main" queue.
 	_Queues[UNDERLYING(QueueType::MAIN)] = new (Memory::Allocate(sizeof(VulkanQueue))) VulkanQueue;
 	_Queues[UNDERLYING(QueueType::MAIN)]->Initialize(_QueueFamilyIndices[UNDERLYING(QueueType::MAIN)], _QueueIndices[UNDERLYING(QueueType::MAIN)]);
-
-	//Retrieve the "async compute" queue.
-	if (_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_COMPUTE)] == _QueueFamilyIndices[UNDERLYING(QueueType::MAIN)]
-		&& _QueueFamilyProperties[UNDERLYING(QueueType::MAIN)].queueCount < 2)
-	{
-		_Queues[UNDERLYING(QueueType::ASYNC_COMPUTE)] = _Queues[UNDERLYING(QueueType::MAIN)];
-	}
-
-	else
-	{
-		_Queues[UNDERLYING(QueueType::ASYNC_COMPUTE)] = new (Memory::Allocate(sizeof(VulkanQueue))) VulkanQueue;
-		_Queues[UNDERLYING(QueueType::ASYNC_COMPUTE)]->Initialize(_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_COMPUTE)], _QueueIndices[UNDERLYING(QueueType::ASYNC_COMPUTE)]);
-	}
-
-	//Retrieve the "async transfer" queue.
-	if (_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)] == _QueueFamilyIndices[UNDERLYING(QueueType::MAIN)]
-		&& _QueueFamilyProperties[UNDERLYING(QueueType::MAIN)].queueCount < 3)
-	{
-		_Queues[UNDERLYING(QueueType::ASYNC_TRANSFER)] = _Queues[UNDERLYING(QueueType::MAIN)];
-	}
-
-	else
-	{
-		_Queues[UNDERLYING(QueueType::ASYNC_TRANSFER)] = new (Memory::Allocate(sizeof(VulkanQueue))) VulkanQueue;
-		_Queues[UNDERLYING(QueueType::ASYNC_TRANSFER)]->Initialize(_QueueFamilyIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)], _QueueIndices[UNDERLYING(QueueType::ASYNC_TRANSFER)]);
-	}
 }
 
 /*
@@ -492,18 +374,6 @@ void VulkanLogicalDevice::ReleaseQueues() NOEXCEPT
 {
 	//Free the "main" queue.
 	Memory::Free(_Queues[UNDERLYING(QueueType::MAIN)]);
-
-	//Free the "async compute" queue.
-	if (_Queues[UNDERLYING(QueueType::ASYNC_COMPUTE)] != _Queues[UNDERLYING(QueueType::MAIN)])
-	{
-		Memory::Free(_Queues[UNDERLYING(QueueType::ASYNC_COMPUTE)]);
-	}
-
-	//Free the "async transfer" queue.
-	if (_Queues[UNDERLYING(QueueType::ASYNC_TRANSFER)] != _Queues[UNDERLYING(QueueType::MAIN)])
-	{
-		Memory::Free(_Queues[UNDERLYING(QueueType::ASYNC_TRANSFER)]);
-	}
 }
 
 /*
