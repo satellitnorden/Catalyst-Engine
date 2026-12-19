@@ -12,12 +12,14 @@
 
 //STD.
 #include <string>
+#include <vector>
 
 namespace Platform
 {
 
     //The platform name.
     constexpr const char *const NAME{ "Win64" };
+    constexpr const char *const EXECUTABLE_FILE_EXTENSION{ ".exe" };
 
     /*
     *   Adds the Vulkan 'shaderc' libraries.

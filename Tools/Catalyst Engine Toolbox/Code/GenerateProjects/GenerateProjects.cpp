@@ -1,4 +1,5 @@
 //Header file.
+#include "Platform/PlatformLinux.h"
 #include <GenerateProjects/GenerateProjects.h>
 
 //Core.
@@ -737,7 +738,7 @@ void GenerateDefaultProjects(const ProjectSettings &project_settings)
 
 		configuration._Name = "Debug";
 		configuration._Type = GenerateProjectParameters::Configuration::Type::APPLICATION;
-		configuration._TargetFileExtension = ".exe";
+		configuration._TargetFileExtension = Platform::EXECUTABLE_FILE_EXTENSION;
 		configuration._ApplyOptimizations = false;
 		configuration._GenerateDebugInformation = true;
 		configuration._UseDebugLibraries = true;
@@ -753,7 +754,7 @@ void GenerateDefaultProjects(const ProjectSettings &project_settings)
 
 		configuration._Name = "Debug Editor";
 		configuration._Type = GenerateProjectParameters::Configuration::Type::APPLICATION;
-		configuration._TargetFileExtension = ".exe";
+		configuration._TargetFileExtension = Platform::EXECUTABLE_FILE_EXTENSION;
 		configuration._ApplyOptimizations = false;
 		configuration._GenerateDebugInformation = true;
 		configuration._UseDebugLibraries = true;
@@ -769,7 +770,7 @@ void GenerateDefaultProjects(const ProjectSettings &project_settings)
 
 		configuration._Name = "Profile";
 		configuration._Type = GenerateProjectParameters::Configuration::Type::APPLICATION;
-		configuration._TargetFileExtension = ".exe";
+		configuration._TargetFileExtension = Platform::EXECUTABLE_FILE_EXTENSION;
 		configuration._ApplyOptimizations = true;
 		configuration._GenerateDebugInformation = true;
 		configuration._UseDebugLibraries = false;
@@ -785,7 +786,7 @@ void GenerateDefaultProjects(const ProjectSettings &project_settings)
 
 		configuration._Name = "Profile Editor";
 		configuration._Type = GenerateProjectParameters::Configuration::Type::APPLICATION;
-		configuration._TargetFileExtension = ".exe";
+		configuration._TargetFileExtension = Platform::EXECUTABLE_FILE_EXTENSION;
 		configuration._ApplyOptimizations = true;
 		configuration._GenerateDebugInformation = true;
 		configuration._UseDebugLibraries = false;
@@ -801,7 +802,7 @@ void GenerateDefaultProjects(const ProjectSettings &project_settings)
 
 		configuration._Name = "Final";
 		configuration._Type = GenerateProjectParameters::Configuration::Type::APPLICATION;
-		configuration._TargetFileExtension = ".exe";
+		configuration._TargetFileExtension = Platform::EXECUTABLE_FILE_EXTENSION;
 		configuration._ApplyOptimizations = true;
 		configuration._GenerateDebugInformation = false;
 		configuration._UseDebugLibraries = false;
@@ -917,7 +918,7 @@ void GenerateAudioPluginProjects(const ProjectSettings &project_settings, const 
 
 		configuration._Name = "Standalone Debug";
 		configuration._Type = GenerateProjectParameters::Configuration::Type::APPLICATION;
-		configuration._TargetFileExtension = ".exe";
+		configuration._TargetFileExtension = Platform::EXECUTABLE_FILE_EXTENSION;
 		configuration._ApplyOptimizations = false;
 		configuration._GenerateDebugInformation = true;
 		configuration._UseDebugLibraries = true;
@@ -935,7 +936,7 @@ void GenerateAudioPluginProjects(const ProjectSettings &project_settings, const 
 
 		configuration._Name = "Standalone Profile";
 		configuration._Type = GenerateProjectParameters::Configuration::Type::APPLICATION;
-		configuration._TargetFileExtension = ".exe";
+		configuration._TargetFileExtension = Platform::EXECUTABLE_FILE_EXTENSION;
 		configuration._ApplyOptimizations = true;
 		configuration._GenerateDebugInformation = true;
 		configuration._UseDebugLibraries = false;
@@ -953,7 +954,7 @@ void GenerateAudioPluginProjects(const ProjectSettings &project_settings, const 
 
 		configuration._Name = "Standalone Final";
 		configuration._Type = GenerateProjectParameters::Configuration::Type::APPLICATION;
-		configuration._TargetFileExtension = ".exe";
+		configuration._TargetFileExtension = Platform::EXECUTABLE_FILE_EXTENSION;
 		configuration._ApplyOptimizations = true;
 		configuration._GenerateDebugInformation = false;
 		configuration._UseDebugLibraries = false;

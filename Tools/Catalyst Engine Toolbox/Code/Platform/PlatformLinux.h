@@ -3,12 +3,17 @@
 //Core.
 #include <Core/Core.h>
 
+//STD.
+#include <string>
+#include <vector>
+
 #if defined(PLATFORM_LINUX)
 namespace Platform
 {
 
     //The platform name.
     constexpr const char *const NAME{ "Linux" };
+    constexpr const char *const EXECUTABLE_FILE_EXTENSION{ "" };
 
     /*
     *   Adds the Vulkan 'shaderc' libraries.
