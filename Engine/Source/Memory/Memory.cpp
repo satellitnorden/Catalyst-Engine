@@ -48,9 +48,9 @@ void Memory::PrintMemoryString(char *buffer, const uint64 buffer_size, const cha
 */
 RESTRICTED NO_DISCARD void *const RESTRICT Memory::AllocateInternal(const uint64 size) NOEXCEPT
 {
-	ASSERT(size > 0, "Zero allocation detected!");
+	//ASSERT(size > 0, "Zero allocation detected!");
 
-	return malloc(size);
+	return size > 0 ? malloc(size) : nullptr;
 }
 
 /*
