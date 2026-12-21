@@ -41,5 +41,13 @@ namespace Platform
         library_includes->emplace_back("assimp.so");
     }
 
+    /*
+    *   Adds the ONNX Runtime libraries.
+    */
+    static void AddONNXRuntimeLibraries(std::vector<std::string> *library_includes)
+    {
+        library_includes->emplace_back("onnxruntime.a");
+    }
+
 }
 #endif

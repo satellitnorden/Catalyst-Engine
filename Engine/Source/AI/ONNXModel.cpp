@@ -12,7 +12,13 @@
 #endif
 
 //Third party.
-#include <ThirdParty/onnxruntime/onnxruntime_cxx_api.h>
+#if defined(CATALYST_PLATFORM_WINDOWS)
+	#include <ThirdParty/onnxruntime/onnxruntime_cxx_api.h>
+#elif defined(CATALYST_PLATFORM_LINUX)
+	#include <onnxruntime/onnxruntime_cxx_api.h>
+#else
+	#error "Unknown platform!"
+#endif
 
 /*
 *	ONNX data class definition.

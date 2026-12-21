@@ -277,12 +277,10 @@ void AddPreprocessorDefinitions(const ProjectSettings &project_settings, const c
 	}
 
 	//Add special preprocessor definitions.
-#if defined(PLATFORM_WIN64)
 	if (project_settings._IncludeONNXRuntimeLibrary)
 	{
 		preprocessor_definitions->emplace_back("CATALYST_HAS_ONNX");
 	}
-#endif
 }
 
 /*
@@ -442,12 +440,10 @@ void AddLibraryIncludes(const ProjectSettings &project_settings, const char *con
 #endif
 
 	//Add special library includes.
-#if defined(PLATFORM_WIN64)
 	if (project_settings._IncludeONNXRuntimeLibrary)
 	{
-		library_includes->emplace_back("onnxruntime.lib");
+		Platform::AddONNXRuntimeLibraries(library_includes);
 	}
-#endif
 }
 
 /*

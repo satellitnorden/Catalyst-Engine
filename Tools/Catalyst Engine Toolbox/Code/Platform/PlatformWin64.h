@@ -53,6 +53,14 @@ namespace Platform
         }
     }
 
+    /*
+    *   Adds the ONNX Runtime libraries.
+    */
+    static void AddONNXRuntimeLibraries(std::vector<std::string> *library_includes)
+    {
+        library_includes->emplace_back("onnxruntime.lib");
+    }
+
 }
 
 namespace PlatformWin64
