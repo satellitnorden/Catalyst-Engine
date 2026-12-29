@@ -92,8 +92,13 @@ NO_DISCARD uint32_t VulkanInstance::QueryAPIVersion() const NOEXCEPT
 
 	LOG_INFORMATION("Vulkan instance supported version: %u.%u.%u", VK_API_VERSION_MAJOR(supported_version), VK_API_VERSION_MINOR(supported_version), VK_API_VERSION_PATCH(supported_version));
 
+	//Choose the version.
+	const uint32_t chosen_version{ BaseMath::Minimum<uint32_t>(supported_version, WANTED_VERSION) };
+
+	LOG_INFORMATION("Vulkan instance chosen version: %u.%u.%u", VK_API_VERSION_MAJOR(chosen_version), VK_API_VERSION_MINOR(chosen_version), VK_API_VERSION_PATCH(chosen_version));
+
 	//Return the API version!
-	return BaseMath::Minimum<uint32_t>(supported_version, WANTED_VERSION);
+	return chosen_version;
 }
 
 /*
