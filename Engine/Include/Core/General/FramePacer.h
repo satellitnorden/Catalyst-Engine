@@ -31,7 +31,7 @@ public:
 			//Calculate the refresh rate reciprocal.
 			const float32 refresh_rate_reciprocal{ 1.0f / desired_refresh_rate };
 
-			//We can't rely on sleep here, because it's too unreliable.Instead, yield until the next frame.
+			//We can't rely on sleep here, because it's too unreliable. Instead, yield until the next frame.
 			while (_CurrentTimePoint.GetSecondsSince() < refresh_rate_reciprocal)
 			{
 				Concurrency::CurrentThread::Yield();

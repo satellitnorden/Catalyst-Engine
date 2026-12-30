@@ -191,10 +191,8 @@ void CatalystEngineSystem::Initialize(const CatalystProjectConfiguration &initia
 	//Flush the logs after initialization.
 	LogSystem::Instance->Flush();
 
-#if USE_FRAME_PACER
 	//Initialize the frame pacer.
 	_FramePacer.Initialize();
-#endif
 
 	//Reset the delta timer right before entering the game loop, so that the first update doesn't get messed up delta times.
 	CatalystEngineSystemData::_DeltaTimer.Reset();
@@ -359,10 +357,16 @@ bool CatalystEngineSystem::Update() NOEXCEPT
 	//Update the window manager.
 	Platform::WindowManager::Update(Platform::INVALID_WINDOW_HANDLE);
 
-#if USE_FRAME_PACER
 	//Post-update the frame pacer.
-	_FramePacer.PostUpdate(preferred_refresh_rate);
-#endif
+	if (preferred_refresh_rate > 0.0f)
+	{
+		_FramePacer.PostUpdate(preferred_refresh_rate);
+	}
+	
+	else
+	{
+		_FramePacer.Initialize();
+	}
 
 	//Return if the game should be terminated.
 	return !_ShouldTerminate;

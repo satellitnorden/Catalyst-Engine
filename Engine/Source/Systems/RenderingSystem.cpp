@@ -147,6 +147,7 @@ void RenderingSystem::Initialize() NOEXCEPT
 #endif
 
 	//Pre-initialize the sub rendering system.
+	if (_SubRenderingSystem)
 	{
 		PROFILING_SCOPE("Pre-Initialize Sub Rendering System");
 		_SubRenderingSystem->PreInitialize();
@@ -183,7 +184,10 @@ void RenderingSystem::Initialize() NOEXCEPT
 	PreInitializeGlobalRenderData();
 
 	//Initialize the sub rendering system.
-	_SubRenderingSystem->Initialize();
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->Initialize();
+	}
 
 	//Register uniformbuffers.
 	_BufferManager.RegisterUniformBuffer
@@ -501,7 +505,10 @@ void RenderingSystem::PostInitialize() NOEXCEPT
 	}
 
 	//Post-initialize the sub rendering system.
-	_SubRenderingSystem->PostInitialize();
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->PostInitialize();
+	}
 }
 
 /*
@@ -757,7 +764,10 @@ void RenderingSystem::RenderUpdate() NOEXCEPT
 void RenderingSystem::Terminate() NOEXCEPT
 {
 	//Terminate the sub rendering system.
-	_SubRenderingSystem->Terminate();
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->Terminate();
+	}
 
 	//Destroy the sub rendering system.
 	delete _SubRenderingSystem;
@@ -887,7 +897,16 @@ NO_DISCARD bool RenderingSystem::IsRayTracingPossible() const NOEXCEPT
 */
 NO_DISCARD uint8 RenderingSystem::GetNumberOfFramebuffers() const NOEXCEPT
 {
-	return _SubRenderingSystem->GetNumberOfFramebuffers();
+	if (_SubRenderingSystem)
+	{
+		return _SubRenderingSystem->GetNumberOfFramebuffers();
+	}
+	
+	else
+	{
+		//TODO: Is it possible to just return 0 here?
+		return 1;
+	}
 }
 
 /*
@@ -1003,7 +1022,10 @@ void RenderingSystem::CreateTopLevelAccelerationStructure
 	CommandBuffer *const RESTRICT command_buffer
 ) NOEXCEPT
 {
-	_SubRenderingSystem->CreateTopLevelAccelerationStructure(instance_data, handle, command_buffer);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->CreateTopLevelAccelerationStructure(instance_data, handle, command_buffer);
+	}
 }
 
 /*
@@ -1049,7 +1071,10 @@ void RenderingSystem::DestroyBuffer(BufferHandle *const RESTRICT handle) const N
 */
 void RenderingSystem::CreateCommandPool(const Pipeline::Type type, CommandPoolHandle *const RESTRICT handle) const NOEXCEPT
 {
-	_SubRenderingSystem->CreateCommandPool(type, handle);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->CreateCommandPool(type, handle);
+	}
 }
 
 /*
@@ -1163,7 +1188,10 @@ void RenderingSystem::WaitForEvent(const EventHandle handle) NOEXCEPT
 */
 void RenderingSystem::CreateQueryPool(const uint32 query_count, QueryPoolHandle *const RESTRICT handle) NOEXCEPT
 {
-	_SubRenderingSystem->CreateQueryPool(query_count, handle);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->CreateQueryPool(query_count, handle);
+	}
 }
 
 /*
@@ -1199,7 +1227,10 @@ void RenderingSystem::CreateShader(const ArrayProxy<byte> &data, const ShaderSta
 */
 void RenderingSystem::CreateRenderDataTableLayout(const RenderDataTableLayoutBinding *const RESTRICT bindings, const uint32 number_of_bindings, RenderDataTableLayoutHandle *const RESTRICT handle) const NOEXCEPT
 {
-	_SubRenderingSystem->CreateRenderDataTableLayout(bindings, number_of_bindings, handle);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->CreateRenderDataTableLayout(bindings, number_of_bindings, handle);
+	}
 }
 
 /*
@@ -1215,7 +1246,10 @@ void RenderingSystem::DestroyRenderDataTableLayout(RenderDataTableLayoutHandle *
 */
 void RenderingSystem::CreateRenderDataTable(const RenderDataTableLayoutHandle render_data_table_layout, RenderDataTableHandle *const RESTRICT handle) const NOEXCEPT
 {
-	_SubRenderingSystem->CreateRenderDataTable(render_data_table_layout, handle);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->CreateRenderDataTable(render_data_table_layout, handle);
+	}
 }
 
 /*
@@ -1232,7 +1266,10 @@ void RenderingSystem::BindAccelerationStructureToRenderDataTable(const uint32 bi
 */
 void RenderingSystem::BindCombinedImageSamplerToRenderDataTable(const uint32 binding, const uint32 array_element, RenderDataTableHandle *const RESTRICT handle, const OpaqueHandle image, const SamplerHandle sampler) const NOEXCEPT
 {
-	_SubRenderingSystem->BindCombinedImageSamplerToRenderDataTable(binding, array_element, handle, image, sampler);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->BindCombinedImageSamplerToRenderDataTable(binding, array_element, handle, image, sampler);
+	}
 }
 
 /*
@@ -1241,7 +1278,10 @@ void RenderingSystem::BindCombinedImageSamplerToRenderDataTable(const uint32 bin
 */
 void RenderingSystem::BindSampledImageToRenderDataTable(const uint32 binding, const uint32 array_element, RenderDataTableHandle *const RESTRICT handle, const OpaqueHandle image) const NOEXCEPT
 {
-	_SubRenderingSystem->BindSampledImageToRenderDataTable(binding, array_element, handle, image);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->BindSampledImageToRenderDataTable(binding, array_element, handle, image);
+	}
 }
 
 /*
@@ -1273,7 +1313,10 @@ void RenderingSystem::BindStorageImageToRenderDataTable(const uint32 binding, co
 */
 void RenderingSystem::BindUniformBufferToRenderDataTable(const uint32 binding, const uint32 array_element, RenderDataTableHandle *const RESTRICT handle, const BufferHandle buffer) const NOEXCEPT
 {
-	_SubRenderingSystem->BindUniformBufferToRenderDataTable(binding, array_element, handle, buffer);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->BindUniformBufferToRenderDataTable(binding, array_element, handle, buffer);
+	}
 }
 
 /*
@@ -1305,7 +1348,10 @@ void RenderingSystem::DestroyRenderTarget(RenderTargetHandle *const RESTRICT han
 */
 void RenderingSystem::CreateSampler(const SamplerProperties &properties, SamplerHandle *const RESTRICT handle) const NOEXCEPT
 {
-	_SubRenderingSystem->CreateSampler(properties, handle);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->CreateSampler(properties, handle);
+	}
 }
 
 /*
@@ -1348,7 +1394,10 @@ void RenderingSystem::CreateTexture3D(const TextureData &data, Texture3DHandle *
 */
 void RenderingSystem::CreateTextureCube(const uint32 resolution, const DynamicArray<DynamicArray<float32>> &data, TextureCubeHandle *const RESTRICT handle) const NOEXCEPT
 {
-	_SubRenderingSystem->CreateTextureCube(resolution, data, handle);
+	if (_SubRenderingSystem)
+	{
+		_SubRenderingSystem->CreateTextureCube(resolution, data, handle);
+	}
 }
 
 #if !defined(CATALYST_CONFIGURATION_FINAL)

@@ -1,15 +1,11 @@
 #pragma once
 
-#define USE_FRAME_PACER (0)
-
 //Core.
 #include <Core/Essential/CatalystEssential.h>
 #include <Core/Containers/DynamicArray.h>
 #include <Core/Containers/StaticArray.h>
 #include <Core/General/CatalystProjectConfiguration.h>
-#if USE_FRAME_PACER
-	#include <Core/General/FramePacer.h>
-#endif
+#include <Core/General/FramePacer.h>
 
 //Concurrency.
 #include <Concurrency/Task.h>
@@ -272,10 +268,8 @@ private:
 	//Denotes if the engine is paused.
 	bool _EnginePaused{ false };
 
-#if USE_FRAME_PACER
 	//The frame pacer.
 	FramePacer _FramePacer;
-#endif
 
 	/*
 	*	Updates an individual phase.
