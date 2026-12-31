@@ -54,6 +54,9 @@ void CatalystEngineSystem::Initialize(const CatalystProjectConfiguration &initia
 
 	PROFILING_SCOPE("CatalystEngineSystem::Initialize()");
 
+	//Start the freeze detector.
+	_FreezeDetector.Start();
+
 	//Initialize the current thread's index.
 	Concurrency::CurrentThread::InitializeIndex();
 
@@ -208,6 +211,9 @@ bool CatalystEngineSystem::Update() NOEXCEPT
 
 	//Define constants.
 	constexpr float32 MAXIMUM_DELTA_TIME{ 0.1f };
+
+	//Update the freeze detector.
+	_FreezeDetector.MainUpdate();
 
 	//Pre-update the platform.
 	CatalystPlatform::PlatformPreUpdate();
@@ -405,6 +411,9 @@ void CatalystEngineSystem::Terminate() NOEXCEPT
 
 	//Flush the logs after termination.
 	LogSystem::Instance->Flush();
+
+	//Stop the freeze detector.
+	_FreezeDetector.Stop();
 }
 
 /*

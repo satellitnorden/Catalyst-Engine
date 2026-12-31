@@ -6,6 +6,7 @@
 #include <Core/Containers/StaticArray.h>
 #include <Core/General/CatalystProjectConfiguration.h>
 #include <Core/General/FramePacer.h>
+#include <Core/General/FreezeDetector.h>
 
 //Concurrency.
 #include <Concurrency/Task.h>
@@ -228,6 +229,9 @@ private:
 
 	//The project configuration.
 	CatalystProjectConfiguration _ProjectConfiguration;
+
+	//The freeze detector.
+	FreezeDetector _FreezeDetector;
 
 	//Denotes if the engine is running single-threaded.
 	bool _SingleThreaded{ false };
