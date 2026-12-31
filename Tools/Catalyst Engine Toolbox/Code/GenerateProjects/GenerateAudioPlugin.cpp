@@ -182,6 +182,9 @@ void GenerateAudioPlugin::GenerateFiles(const ProjectSettings &project_settings,
 		file << "\tconfiguration->_ConcurrencyConfiguration._NumberOfTaskExecutors = " << audio_plugin._NameNoSpaces.c_str() << "NumberOfThreads();" << std::endl;
 		file << std::endl;
 
+		file << "\tconfiguration->_RenderingConfiguration._SubRenderingSystem = SubRenderingSystem::NONE;" << std::endl;
+		file << std::endl;
+
 		file << "\tif (Audio::PluginEditor::USE_INTERNAL_RENDERING)" << std::endl;
 		file << "\t{" << std::endl;
 		file << "\t\tconfiguration->_RenderingConfiguration._InitialRenderingPath = RenderingPath::NONE;" << std::endl;
